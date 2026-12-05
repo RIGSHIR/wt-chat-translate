@@ -101,6 +101,8 @@ bombsite:
                          # nearest = 取距离最近（实测会指错目标，不推荐）
   target_index: 1        # index 模式下默认用第几个（1-based）；Ctrl+F10 可循环切换
   align_tolerance: 0.2   # 偏角小于多少度算「已对准」（默认 0.2°）
+  bomb_kind: "500kg"     # 投弹倒计时用的弹种（100kg/250kg/500kg/1000kg）
+                         # 可在手机页面切换，切换后立即生效
   bar_range: 5           # 角度横条的半量程（±5°）；超出时游标变贴边三角
   width: 300             # 逻辑像素
   height: 62

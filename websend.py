@@ -54,6 +54,10 @@ button:disabled{background:#3a3a3a;color:#777}
   border-radius:50%;background:#888;transition:transform .18s,background .18s}
 .sw input{display:none}
 .sw input:checked + .track{background:#2f6f4f}
+.picks{display:flex;gap:8px;margin-top:8px}
+.pick{flex:1;padding:10px 4px;text-align:center;font-size:14px;border-radius:10px;
+  background:#1a1a1a;border:1px solid #2f2f2f;color:#aaa}
+.pick.on{background:#24463a;border-color:#7fd3a0;color:#d6f5e4;font-weight:600}
 .sw input:checked + .track::after{transform:translateX(20px);background:#7fd3a0}
 .pin input{width:100%;padding:10px;font-size:16px;background:#1a1a1a;color:#fff;
   border:1px solid #333;border-radius:8px;outline:none}
@@ -67,6 +71,7 @@ button:disabled{background:#3a3a3a;color:#777}
 <button id="send">发送</button>
 <div class="status" id="st"></div>
 <div class="switches" id="switches"></div>
+<div class="switches" id="choices"></div>
 <div class="log" id="log"></div>
 <script>
 const CHIPS=["掩护我","我来了","小心后面","干得好","别挡道","收到","先占点","我被打坏了","需要支援","谢谢"];
@@ -146,7 +151,46 @@ async function loadSwitches(){
     });
   }catch(e){ /* 未开启则不显示 */ }
 }
-loadSwitches();
+const chBox=document.getElementById('choices');
+async function loadChoices(){
+  try{
+    const r=await fetch('/ctl?t='+Date.now(),{cache:'no-store'});
+    const j=await r.json();
+    const picks=j.choices||[];
+    chBox.innerHTML='';
+    picks.forEach(c=>{
+      const wrap=document.createElement('div');
+      wrap.style.marginTop='16px';
+      const lbl=document.createElement('div');
+      lbl.className='lbl'; lbl.textContent=c.label;
+      lbl.style.cssText='font-size:15px;color:#ccc;margin-bottom:8px';
+      const row=document.createElement('div');
+      row.className='picks';
+      c.options.forEach(opt=>{
+        const b=document.createElement('div');
+        b.className='pick'+(opt===c.value?' on':'');
+        b.textContent=opt;
+        b.onclick=async()=>{
+          try{
+            const rr=await fetch('/ctl',{method:'POST',
+              headers:{'Content-Type':'application/json'},
+              body:JSON.stringify({name:c.name,value:opt,token:token})});
+            const jj=await rr.json();
+            if(jj.ok){
+              row.querySelectorAll('.pick').forEach(x=>x.classList.remove('on'));
+              b.classList.add('on');
+              st.textContent=c.label+'：'+opt; st.style.color='#7fd3a0';
+            }else{ st.textContent='设置失败：'+jj.msg; st.style.color='#ff8a6b'; }
+          }catch(e){ st.textContent='网络错误'; st.style.color='#ff8a6b'; }
+        };
+        row.appendChild(b);
+      });
+      wrap.appendChild(lbl); wrap.appendChild(row);
+      chBox.appendChild(wrap);
+    });
+  }catch(e){}
+}
+loadChoices();
 </script></body></html>
 """
 
@@ -168,7 +212,8 @@ class _Server(ThreadingHTTPServer):
     token = ""
     auth = True                  # False = 不验 PIN，同网段任何人都能发
     send = None                  # 由外部注入：(text) -> (ok, en, msg)
-    controls: dict = {}          # name -> (label, getter, setter)
+    controls: dict = {}          # name -> (label, getter, setter)  布尔开关
+    choices: dict = {}           # name -> (label, options, getter, setter)  单选
     _lock = threading.Lock()
 
 
@@ -199,7 +244,10 @@ class _Handler(BaseHTTPRequestHandler):
         elif path == "/ctl":
             items = [{"name": k, "label": v[0], "on": bool(v[1]())}
                      for k, v in self.server.controls.items()]
-            self._json({"ok": True, "items": items})
+            picks = [{"name": k, "label": v[0], "options": list(v[1]),
+                      "value": v[2]()}
+                     for k, v in self.server.choices.items()]
+            self._json({"ok": True, "items": items, "choices": picks})
         else:
             self._json({"ok": False, "msg": "not found"}, 404)
 
@@ -220,6 +268,20 @@ class _Handler(BaseHTTPRequestHandler):
 
         if path == "/ctl":
             name = str(body.get("name", ""))
+            # 单选组
+            ch = self.server.choices.get(name)
+            if ch:
+                val = str(body.get("value", ""))
+                if val not in ch[1]:
+                    self._json({"ok": False, "msg": f"不支持的取值 {val}"}, 400)
+                    return
+                try:
+                    ch[3](val)
+                except Exception as e:       # noqa: BLE001
+                    self._json({"ok": False, "msg": f"设置失败：{e}"}, 500)
+                    return
+                self._json({"ok": True, "value": val})
+                return
             item = self.server.controls.get(name)
             if not item:
                 self._json({"ok": False, "msg": f"未知开关 {name}"}, 404)
@@ -251,6 +313,7 @@ class WebSender:
         self.on_log = on_log
         self.context_provider = context_provider   # 返回当前对局上下文文本
         self.controls: dict[str, tuple] = {}
+        self.choices: dict[str, tuple] = {}
         self.srv: _Server | None = None
         self.thread: threading.Thread | None = None
         self.public_url: str | None = None
@@ -307,6 +370,7 @@ class WebSender:
         srv.auth = self.auth
         srv.send = self._do_send
         srv.controls = self.controls
+        srv.choices = self.choices
         self.srv = srv
         self.thread = threading.Thread(target=srv.serve_forever, daemon=True,
                                        name="websend")
@@ -318,6 +382,11 @@ class WebSender:
     def register(self, name: str, label: str, getter, setter) -> None:
         """注册一个可从手机页面切换的开关。"""
         self.controls[name] = (label, getter, setter)
+
+    def register_choice(self, name: str, label: str, options: list,
+                        getter, setter) -> None:
+        """注册一个单选组（如弹种）。"""
+        self.choices[name] = (label, list(options), getter, setter)
 
     def stop(self) -> None:
         if self.srv:

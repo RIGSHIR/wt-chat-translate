@@ -282,6 +282,18 @@ def main() -> int:
             if bomb is not None and bomb_ctl is not None:
                 web.register("bombsite", "轰炸点指示器 + 中心线",
                              lambda: bomb.visible, bomb_ctl)
+                try:
+                    import ballistics as _bs
+                    _kinds = list(_bs.PRESETS.keys())
+
+                    def _set_kind(v: str) -> None:
+                        bst.bomb_kind = v
+                        print(f"[轰炸点] 弹种 → {v}", flush=True)
+
+                    web.register_choice("bombkind", "投弹弹种", _kinds,
+                                        lambda: bst.bomb_kind, _set_kind)
+                except Exception as e:     # noqa: BLE001
+                    print(f"[轰炸点] 弹种选择器注册失败：{e}")
             if climb_win is not None and climb_ctl is not None:
                 web.register("climb", "最佳爬升速度",
                              lambda: climb_win.visible, climb_ctl)

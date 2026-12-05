@@ -20,6 +20,7 @@ from ctypes import wintypes as wt
 
 import requests
 
+import ballistics
 import overlay as ov
 
 user32 = ctypes.windll.user32
@@ -34,6 +35,7 @@ COLOR_ALIGNED = "#7FD3A0"
 COLOR_NEAR = "#F0C860"
 COLOR_FAR = "#FF8A6B"
 COLOR_IDLE = "#8A8A8A"
+COLOR_HIT = "#9CFF9C"
 
 
 def clock_text(ang: float) -> str:
@@ -70,6 +72,7 @@ class BombsiteTracker(threading.Thread):
         if cfg.get("visible", True):
             self.enabled.set()
         self.types = list(cfg.get("target_types", ["point_of_interest", "bombing_point"]))
+        self.bomb_kind = str(cfg.get("bomb_kind", "500kg"))
         self.mode = str(cfg.get("target_mode", "index")).lower()
         self.index = max(1, int(cfg.get("target_index", 1)))   # 1-based，对应游戏「目标N」
         self.count = 0                                          # 本次拉到的目标数
@@ -165,9 +168,34 @@ class BombsiteTracker(threading.Thread):
                 if abs(s_) > 1e-9 or abs(c_) > 1e-9:
                     ang = math.degrees(math.atan2(s_, c_))
 
-        return {"dist": dist, "angle": ang, "angle_raw": raw,
-                "name": pick.get("type", "?"),
-                "index": idx, "count": len(targets)}
+        out = {"dist": dist, "angle": ang, "angle_raw": raw,
+               "name": pick.get("type", "?"),
+               "index": idx, "count": len(targets)}
+        out["release"] = self._release(dist)
+        return out
+
+    def _release(self, dist_m: float) -> dict | None:
+        """用当前姿态算到投弹点的倒计时；缺数据或不支持弹种则返回 None。"""
+        preset = ballistics.PRESETS.get(self.bomb_kind)
+        if not preset:
+            return None
+        try:
+            st = self._get("/state")
+        except Exception:                  # noqa: BLE001
+            return None
+        h = st.get("H, m")
+        vy = st.get("Vy, m/s")
+        tas = st.get("TAS, km/h")
+        if h is None or vy is None or tas is None:
+            return None
+        tas_ms = float(tas) / 3.6
+        vy = float(vy)
+        if tas_ms < 20:                    # 太慢（滑行/刚起飞），不评估
+            return None
+        vh = math.sqrt(max(0.0, tas_ms * tas_ms - vy * vy))
+        rc = ballistics.release_countdown(dist_m, float(h), vy, vh, preset["k"])
+        rc["kind"] = self.bomb_kind
+        return rc
 
     def run(self) -> None:
         while not self.stop_evt.is_set():
@@ -288,8 +316,21 @@ class BombsiteWindow:
 
         self.cv.create_text(pad, mid_y - int(7 * s), anchor="w", fill=color,
                             font=self._font, text=f"{arrow} {txt}")
+        rel = d.get("release")
+        extra = ""
+        if rel and rel.get("t") is not None:
+            tt = rel["t"]
+            if rel.get("overshoot"):
+                extra = f" · 已过头{rel.get('kind','')}"
+            elif tt <= 0.5:
+                extra = " · 投放！"
+            elif tt < 90:
+                extra = f" · 投弹 {tt:.1f}s"
+        elif rel is None and d.get("index"):
+            extra = ""
         self.cv.create_text(pad + int(1 * s), mid_y + int(17 * s), anchor="w",
-                            fill=COLOR_IDLE, font=self._small, text=f"{side}{tag}")
+                            fill=COLOR_HIT if extra.startswith(" · 投放") else COLOR_IDLE,
+                            font=self._small, text=f"{side}{tag}{extra}")
 
         dtxt = f"{dist / 1000:.1f} km" if dist >= 1000 else f"{dist:.0f} m"
         self.cv.create_text(self.w - pad, mid_y, anchor="e", fill="#EDEDED",
