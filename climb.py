@@ -162,7 +162,7 @@ class ClimbAdvisor(threading.Thread):
         self.data.clear()
 
     def run(self) -> None:
-        last_plane = ""
+        tick = 0
         while not self.stop_evt.is_set():
             if not self.enabled.is_set():
                 self.stop_evt.wait(0.5)
@@ -172,17 +172,33 @@ class ClimbAdvisor(threading.Thread):
                 ias = st.get("IAS, km/h")
                 vy = st.get("Vy, m/s")
                 h = st.get("H, m")
-                if not self.plane or self.plane != last_plane:
-                    self.plane = self._plane_type() or self.plane
-                    last_plane = self.plane
+
+                # 机型：每 4 tick（约 2s）查一次；换了机型就换数据表。
+                # 注意不能写成 `self.plane != last_plane`——
+                # 那样赋值后两边相等，条件永为假，换机型再也不会更新。
+                if tick % 4 == 0:
+                    cur = self._plane_type()
+                    if cur and cur != "dummy_plane" and cur != self.plane:
+                        if self.plane:
+                            self.on_log(f"[爬升] 换机型 {self.plane} → {cur}，切换数据表")
+                        self.plane = cur
+                        self.data.clear()
+                tick += 1
+
+                # 高度层变了，会话内缓冲也要重新开始（不同高度的最佳速度不同）
                 if h is not None:
-                    self.band = int(float(h) // self.band_m) * int(self.band_m)
-                if ias is not None and vy is not None:
+                    nb = int(float(h) // self.band_m) * int(self.band_m)
+                    if nb != self.band:
+                        self.band = nb
+                        self.data.clear()
+
+                if ias is not None and vy is not None and self.plane:
                     self.feed(float(ias), float(vy))
                     best = self.best()
                     cnt = len([1 for d_ in self.data.values() if len(d_) >= 3])
                     self.on_update({"ias": float(ias), "vy": float(vy),
-                                    "best": best, "buckets": cnt})
+                                    "best": best, "buckets": cnt,
+                                    "plane": self.plane, "band": self.band})
                     self._save()
             self.stop_evt.wait(self.interval)
 
@@ -266,6 +282,9 @@ class ClimbWindow:
             b = info["best"]
             band = info.get("band")
             rng = f" · {band//1000}-{band//1000+3}km" if band else ""
+            pl = info.get("plane") or ""
+            if pl:
+                rng += f" {pl}"
             diff = ias - b
             if vy <= 0:
                 col, hint = COLOR_DIM, "未在爬升"
