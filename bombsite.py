@@ -36,6 +36,23 @@ COLOR_FAR = "#FF8A6B"
 COLOR_IDLE = "#8A8A8A"
 
 
+def clock_text(ang: float) -> str:
+    """把相对机头的偏角（正值=右）转成钟面方向。
+
+    12 点 = 正前，3 点 = 右 90°，6 点 = 正后，9 点 = 左 90°。
+    保留半小时粒度（如「10 点半」），精确角度由数字给出。
+    """
+    h = (12.0 + ang / 30.0) % 12.0
+    if h < 0.25 or h > 11.75:
+        return "12 点"
+    h2 = round(h * 2) / 2.0
+    if h2 >= 12.0 or h2 < 0.5:
+        return "12 点"
+    hour = int(h2) or 12
+    half = (h2 - int(h2)) > 0.01
+    return f"{hour} 点{'半' if half else ''}"
+
+
 class BombsiteTracker(threading.Thread):
     """轮询地图对象，算出最近轰炸点的距离与相对机头的偏角。"""
 
@@ -152,7 +169,8 @@ class BombsiteWindow:
     def __init__(self, master, cfg: dict):
         self.cfg = cfg
         self.scale = ov._dpi_scale()
-        self.tol = float(cfg.get("align_tolerance", 8))
+        self.tol = float(cfg.get("align_tolerance", 0.2))
+        self.bar_range = float(cfg.get("bar_range", 5))   # 横条半量程（度）
         self.w = int(cfg.get("width", 300) * self.scale)
         self.h = int(cfg.get("height", 62) * self.scale)
         self.x = int(cfg.get("x", 9) * self.scale)
@@ -229,19 +247,12 @@ class BombsiteWindow:
         if aa <= self.tol:
             color, arrow, txt = COLOR_ALIGNED, "▲", "已对准"
             side = "保持航向"
-        elif aa <= 25:
-            color, arrow, txt = COLOR_NEAR, ("▶" if right else "◀"), f"{aa:.0f}°"
-            side = "右转" if right else "左转"
-        elif aa <= 90:
-            color, arrow, txt = COLOR_FAR, ("▶" if right else "◀"), f"{aa:.0f}°"
-            side = "大幅右转" if right else "大幅左转"
-        elif aa <= 150:
-            # 侧后方：箭头失去意义，直接说方向
-            color, arrow, txt = COLOR_FAR, ("↘" if right else "↙"), "侧后方"
-            side = f"掉头 {aa:.0f}° {'右' if right else '左'}"
         else:
-            color, arrow, txt = COLOR_FAR, "▼", "正后方"
-            side = f"掉头 {aa:.0f}° {'右' if right else '左'}"
+            color = COLOR_NEAR if aa <= self.bar_range else COLOR_FAR
+            arrow = "▶" if right else "◀"
+            # 小角度给两位小数，大角度一位
+            txt = f"{aa:.2f}°" if aa < 10 else f"{aa:.1f}°"
+            side = clock_text(ang)
 
         self.cv.create_text(pad, mid_y - int(7 * s), anchor="w", fill=color,
                             font=self._font, text=f"{arrow} {txt}")
@@ -252,7 +263,7 @@ class BombsiteWindow:
         self.cv.create_text(self.w - pad, mid_y, anchor="e", fill="#EDEDED",
                             font=self._font, text=dtxt)
 
-        # 中间：角度条（±45° 满量程）
+        # 中间：角度条（±bar_range 满量程，默认 ±5°）
         cx = self.w // 2
         half = int(46 * s)
         self.cv.create_line(cx - half, mid_y, cx + half, mid_y,
@@ -263,7 +274,7 @@ class BombsiteWindow:
                                 fill="#3A3A3A", width=max(1, int(1 * s)))
         self.cv.create_line(cx, mid_y - int(8 * s), cx, mid_y + int(8 * s),
                             fill="#707070", width=max(1, int(2 * s)))
-        ratio = ang / 45.0
+        ratio = ang / self.bar_range if self.bar_range else 0.0
         over = abs(ratio) > 1.0
         mx = cx + int(max(-1.0, min(1.0, ratio)) * half)
         if over:
