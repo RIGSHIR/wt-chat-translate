@@ -65,6 +65,8 @@ class BombsiteTracker(threading.Thread):
         self.interval = float(cfg.get("interval", 0.1))
         self.smooth = max(0, int(cfg.get("smoothing", 3)))   # 平滑窗口（次）
         self._buf: list[tuple[float, float]] = []
+        self.enabled = threading.Event()
+        self.enabled.set()          # 默认开；手机页关闭后置为 clear
         self.types = list(cfg.get("target_types", ["point_of_interest", "bombing_point"]))
         self.mode = str(cfg.get("target_mode", "index")).lower()
         self.index = max(1, int(cfg.get("target_index", 1)))   # 1-based，对应游戏「目标N」
@@ -167,6 +169,11 @@ class BombsiteTracker(threading.Thread):
 
     def run(self) -> None:
         while not self.stop_evt.is_set():
+            if not self.enabled.is_set():
+                # 已关闭：不拉数据、不耗 CPU
+                self._buf.clear()
+                self.stop_evt.wait(0.5)
+                continue
             try:
                 self.on_update(self.sample())
             except Exception as e:         # noqa: BLE001
@@ -220,9 +227,12 @@ class BombsiteWindow:
         self._small = ("Segoe UI", -small_px)
         self._pending = None
         self._has_pending = False
+        self._visible = bool(cfg.get("visible", True))
         self._lock = threading.Lock()
         self.root.after(100, self._drain)
         self._draw(None)
+        if not self._visible:
+            self.root.attributes("-alpha", 0.0)
 
     # ── 线程安全投递 ──
     def update(self, data: dict | None) -> None:
@@ -311,5 +321,24 @@ class BombsiteWindow:
     def destroy(self) -> None:
         try:
             self.root.destroy()
+        except Exception:                  # noqa: BLE001
+            pass
+
+    # ── 显示控制（供手机页面开关调用，任意线程）──
+    @property
+    def visible(self) -> bool:
+        return self._visible
+
+    def set_visible(self, on: bool) -> None:
+        self._visible = bool(on)
+        a = float(self.cfg.get("alpha", 0.92))
+
+        def _do():
+            try:
+                self.root.attributes("-alpha", a if self._visible else 0.0)
+            except Exception:              # noqa: BLE001
+                pass
+        try:
+            self.root.after(0, _do)
         except Exception:                  # noqa: BLE001
             pass

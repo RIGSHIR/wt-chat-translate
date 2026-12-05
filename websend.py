@@ -43,6 +43,18 @@ button:disabled{background:#3a3a3a;color:#777}
 .log div{border-top:1px solid #222;padding:6px 0}
 .en{color:#9ad}
 .pin{margin-bottom:10px}
+.switches{margin-top:16px}
+.sw{display:flex;align-items:center;justify-content:space-between;
+    background:#161616;border:1px solid #2a2a2a;border-radius:10px;
+    padding:12px 14px;margin-top:8px}
+.sw span.lbl{font-size:15px;color:#ccc}
+.sw .track{position:relative;width:48px;height:28px;border-radius:14px;
+  background:#3a3a3a;transition:background .18s}
+.sw .track::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;
+  border-radius:50%;background:#888;transition:transform .18s,background .18s}
+.sw input{display:none}
+.sw input:checked + .track{background:#2f6f4f}
+.sw input:checked + .track::after{transform:translateX(20px);background:#7fd3a0}
 .pin input{width:100%;padding:10px;font-size:16px;background:#1a1a1a;color:#fff;
   border:1px solid #333;border-radius:8px;outline:none}
 </style></head><body>
@@ -54,6 +66,7 @@ button:disabled{background:#3a3a3a;color:#777}
 <div class="chips" id="chips"></div>
 <button id="send">发送</button>
 <div class="status" id="st"></div>
+<div class="switches" id="switches"></div>
 <div class="log" id="log"></div>
 <script>
 const CHIPS=["掩护我","我来了","小心后面","干得好","别挡道","收到","先占点","我被打坏了","需要支援","谢谢"];
@@ -99,6 +112,41 @@ async function send(){
 btn.onclick=send;
 txt.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});
 setTimeout(()=>txt.focus(),300);
+
+/* ── 电脑端开关 ── */
+const swBox=document.getElementById('switches');
+let swList=[];
+async function loadSwitches(){
+  try{
+    const r=await fetch('/ctl?t='+Date.now(),{cache:'no-store'});
+    const j=await r.json();
+    swList=j.items||[];
+    swBox.innerHTML='';
+    swList.forEach((it,idx)=>{
+      const w=document.createElement('label');
+      w.className='sw';
+      const cb=document.createElement('input');
+      cb.type='checkbox'; cb.checked=!!it.on; cb.dataset.idx=idx;
+      const track=document.createElement('span'); track.className='track';
+      const lbl=document.createElement('span'); lbl.className='lbl'; lbl.textContent=it.label;
+      w.appendChild(lbl); w.appendChild(cb); w.appendChild(track);
+      cb.addEventListener('change',async()=>{
+        cb.disabled=true;
+        try{
+          const rr=await fetch('/ctl',{method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({name:it.name,on:cb.checked,token:token})});
+          const jj=await rr.json();
+          if(!jj.ok){ cb.checked=!cb.checked; st.textContent='开关失败：'+jj.msg; }
+          else { st.textContent=it.label+'：'+(jj.on?'开':'关'); st.style.color='#7fd3a0'; }
+        }catch(e){ cb.checked=!cb.checked; st.textContent='开关错误'; }
+        cb.disabled=false;
+      });
+      swBox.appendChild(w);
+    });
+  }catch(e){ /* 未开启则不显示 */ }
+}
+loadSwitches();
 </script></body></html>
 """
 
@@ -120,6 +168,7 @@ class _Server(ThreadingHTTPServer):
     token = ""
     auth = True                  # False = 不验 PIN，同网段任何人都能发
     send = None                  # 由外部注入：(text) -> (ok, en, msg)
+    controls: dict = {}          # name -> (label, getter, setter)
     _lock = threading.Lock()
 
 
@@ -143,14 +192,20 @@ class _Handler(BaseHTTPRequestHandler):
                    "application/json; charset=utf-8")
 
     def do_GET(self):                        # noqa: N802
-        if self.path in ("/", "/index.html"):
+        path = self.path.split("?", 1)[0]
+        if path in ("/", "/index.html"):
             body = PAGE.replace("__AUTH__", "1" if self.server.auth else "0")
             self._send(200, body.encode("utf-8"), "text/html; charset=utf-8")
+        elif path == "/ctl":
+            items = [{"name": k, "label": v[0], "on": bool(v[1]())}
+                     for k, v in self.server.controls.items()]
+            self._json({"ok": True, "items": items})
         else:
             self._json({"ok": False, "msg": "not found"}, 404)
 
     def do_POST(self):                       # noqa: N802
-        if self.path != "/send":
+        path = self.path.split("?", 1)[0]
+        if path not in ("/send", "/ctl"):
             self._json({"ok": False, "msg": "not found"}, 404)
             return
         try:
@@ -162,6 +217,21 @@ class _Handler(BaseHTTPRequestHandler):
         if self.server.auth and str(body.get("token", "")) != self.server.token:
             self._json({"ok": False, "msg": "PIN 不正确"}, 403)
             return
+
+        if path == "/ctl":
+            name = str(body.get("name", ""))
+            item = self.server.controls.get(name)
+            if not item:
+                self._json({"ok": False, "msg": f"未知开关 {name}"}, 404)
+                return
+            try:
+                item[2](bool(body.get("on")))
+            except Exception as e:           # noqa: BLE001
+                self._json({"ok": False, "msg": f"设置失败：{e}"}, 500)
+                return
+            self._json({"ok": True, "on": bool(body.get("on"))})
+            return
+
         text = str(body.get("text", "")).strip()[:200]
         if not text:
             self._json({"ok": False, "msg": "内容为空"}, 400)
@@ -180,6 +250,7 @@ class WebSender:
         self.cfg = cfg
         self.on_log = on_log
         self.context_provider = context_provider   # 返回当前对局上下文文本
+        self.controls: dict[str, tuple] = {}
         self.srv: _Server | None = None
         self.thread: threading.Thread | None = None
         self.public_url: str | None = None
@@ -235,12 +306,18 @@ class WebSender:
         srv.token = self.token
         srv.auth = self.auth
         srv.send = self._do_send
+        srv.controls = self.controls
         self.srv = srv
         self.thread = threading.Thread(target=srv.serve_forever, daemon=True,
                                        name="websend")
         self.thread.start()
         self.public_url = f"http://{lan_ip()}:{port}/"
         return self.public_url
+
+    # ── 电脑端开关注册 ──
+    def register(self, name: str, label: str, getter, setter) -> None:
+        """注册一个可从手机页面切换的开关。"""
+        self.controls[name] = (label, getter, setter)
 
     def stop(self) -> None:
         if self.srv:

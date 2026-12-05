@@ -213,6 +213,18 @@ def main() -> int:
             print(f"[轰炸点] 启动失败：{e}")
             bomb = None
 
+    # 手机页面可控制的开关（需在 web 启动前注册）
+    bomb_ctl = None
+    if bomb is not None:
+        def _bs_set(on: bool) -> None:
+            bomb.set_visible(on)
+            if on:
+                bst.enabled.set()
+            else:
+                bst.enabled.clear()
+            print(f"[轰炸点] {'显示' if on else '隐藏'}", flush=True)
+        bomb_ctl = _bs_set
+
     def _on_battle_start() -> None:
         # 只显示当前对局：跳过旧对局积压 + 清空面板
         poller.align_evt.set()
@@ -236,6 +248,9 @@ def main() -> int:
                                     context_provider=lambda: core.build_context(
                                         poller, int(cfg.get("context", {}).get("max_msgs", 0))))
             url = web.start()
+            if bomb is not None and bomb_ctl is not None:
+                web.register("bombsite", "轰炸点指示器",
+                             lambda: bomb.visible, bomb_ctl)
             print(f"[手机] 浏览器打开 {url}")
             if web.auth:
                 print(f"[手机] PIN = {web.token}（首次访问需要填）")
