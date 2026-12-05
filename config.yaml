@@ -89,7 +89,9 @@ dispatch:
 bombsite:
   enabled: true
   interval: 0.8          # 数据刷新间隔（秒）
-  target_types: ["bombing_point"]   # 目标类型；可加 point_of_interest
+  target_types: ["point_of_interest", "bombing_point"]
+                         # 按顺序优先：point_of_interest = 游戏当前选中的任务目标
+                         #（实测它在正前方时 bombing_point 全在侧后方）
   target_mode: "index"   # index = 按地图目标顺序对应游戏「轰炸任务目标 N」
                          # nearest = 取距离最近（实测会指错目标，不推荐）
   target_index: 1        # index 模式下默认用第几个（1-based）；Ctrl+F10 可循环切换

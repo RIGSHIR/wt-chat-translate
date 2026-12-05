@@ -63,7 +63,7 @@ class BombsiteTracker(threading.Thread):
         self.on_log = on_log
         self.stop_evt = threading.Event()
         self.interval = float(cfg.get("interval", 0.8))
-        self.types = list(cfg.get("target_types", ["bombing_point"]))
+        self.types = list(cfg.get("target_types", ["point_of_interest", "bombing_point"]))
         self.mode = str(cfg.get("target_mode", "index")).lower()
         self.index = max(1, int(cfg.get("target_index", 1)))   # 1-based，对应游戏「目标N」
         self.count = 0                                          # 本次拉到的目标数
@@ -109,8 +109,10 @@ class BombsiteTracker(threading.Thread):
         for o in objs:
             if o.get("icon") == "Player" or o.get("self") is True:
                 me = o
-            elif o.get("type") in self.types:
-                targets.append(o)
+        # 按 target_types 的顺序收集（前面的类型优先），
+        # point_of_interest = 游戏当前选中的任务目标；bombing_point = 地图上全部轰炸点
+        for t in self.types:
+            targets.extend([o for o in objs if o.get("type") == t])
         # Player 可能没带 type；再兜底找一次
         if me is None:
             for o in objs:
