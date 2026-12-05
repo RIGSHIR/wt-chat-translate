@@ -89,6 +89,9 @@ dispatch:
 bombsite:
   enabled: true          # 是否加载该模块（须为 true 才能在手机页面上开关它）
   visible: false         # 首次安装默认不显示；可手机页面开关或改 true
+  line_width: 2          # 中心竖线宽（逻辑像素），与指示器同开关
+  line_color: "#7FD3A0"  # 竖线颜色（淡绿）
+  line_alpha: 0.45       # 竖线不透明度，太高会抢视线
   interval: 0.1          # 采样间隔（秒）。游戏端实测 16.7Hz 更新，单次请求 ~10ms
   smoothing: 3           # 角度平滑窗口（次）；0/1 = 不平滑。高频下不平滑会呈噪声
   target_types: ["point_of_interest", "bombing_point"]
@@ -108,6 +111,24 @@ bombsite:
   alpha: 0.92            # 背景黑条不透明度；太低会被背后的 HUD 透字干扰
   click_through: true
   trim_background: true
+
+# 最佳爬升速度（数据驱动：需自己在不同速度各爬一段才会收敛）
+climb:
+  enabled: true
+  visible: false         # 首次安装默认关闭
+  interval: 0.5          # 采样间隔（秒）
+  bucket_kmh: 25         # 按 25 km/h 分桶统计
+  samples_per_bucket: 15
+  min_buckets: 3         # 至少覆盖几个速度桶才给结论
+  min_span_kmh: 75       # 速度覆盖宽度不足则继续「学习中」
+  climb_min_mps: 3.0     # Vy 低于此值不当作爬升样本
+  width: 300
+  height: 52
+  x: 9
+  y: 540                 # 位于轰炸点指示器下方
+  font_px: 15
+  font_small: 11
+  alpha: 0.88
 
 # 中译英上下文
 context:

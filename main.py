@@ -199,6 +199,8 @@ def main() -> int:
         try:
             import bombsite
             bomb = bombsite.BombsiteWindow(overlay.master, cfg.get("bombsite", {}))
+            line = bombsite.CenterLine(overlay.master, cfg.get("bombsite", {}),
+                                       overlay._screen)
             bst = bombsite.BombsiteTracker(cfg.get("bombsite", {}), bomb.update)
             bst.start()
 
@@ -219,12 +221,38 @@ def main() -> int:
     if bomb is not None:
         def _bs_set(on: bool) -> None:
             bomb.set_visible(on)
+            line.set_visible(on)          # 中心竖线与指示器同开关
             if on:
                 bst.enabled.set()
             else:
                 bst.enabled.clear()
             print(f"[轰炸点] {'显示' if on else '隐藏'}", flush=True)
         bomb_ctl = _bs_set
+
+    # 最佳爬升速度
+    climb_win = None
+    climb_ctl = None
+    if cfg.get("climb", {}).get("enabled") and overlay is not None:
+        try:
+            import climb as climbmod
+            climb_win = climbmod.ClimbWindow(overlay.master, cfg.get("climb", {}))
+            cad = climbmod.ClimbAdvisor(cfg.get("climb", {}), climb_win.update)
+            cad.start()
+            _cv = bool(cfg.get("climb", {}).get("visible", False))
+            print(f"[爬升] 已加载（{'显示' if _cv else '默认隐藏'}，"
+                  f"需用不同速度各爬一段才会给出最佳速度）", flush=True)
+
+            def _cl_set(on: bool) -> None:
+                climb_win.set_visible(on)
+                if on:
+                    cad.enabled.set()
+                else:
+                    cad.enabled.clear()
+                print(f"[爬升] {'显示' if on else '隐藏'}", flush=True)
+            climb_ctl = _cl_set
+        except Exception as e:             # noqa: BLE001
+            print(f"[爬升] 启动失败：{e}")
+            climb_win = None
 
     def _on_battle_start() -> None:
         # 只显示当前对局：跳过旧对局积压 + 清空面板
@@ -250,8 +278,11 @@ def main() -> int:
                                         poller, int(cfg.get("context", {}).get("max_msgs", 0))))
             url = web.start()
             if bomb is not None and bomb_ctl is not None:
-                web.register("bombsite", "轰炸点指示器",
+                web.register("bombsite", "轰炸点指示器 + 中心线",
                              lambda: bomb.visible, bomb_ctl)
+            if climb_win is not None and climb_ctl is not None:
+                web.register("climb", "最佳爬升速度",
+                             lambda: climb_win.visible, climb_ctl)
             print(f"[手机] 浏览器打开 {url}")
             if web.auth:
                 print(f"[手机] PIN = {web.token}（首次访问需要填）")

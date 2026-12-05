@@ -344,3 +344,50 @@ class BombsiteWindow:
             self.root.after(0, _do)
         except Exception:                  # noqa: BLE001
             pass
+
+class CenterLine:
+    """贯穿屏幕中心的淡绿色竖线：保持航向/对正的视觉基准。
+
+    与轰炸点指示器同步显隐（同一开关），3px 宽、全屏高、鼠标穿透。
+    """
+
+    def __init__(self, master, cfg: dict, screen: tuple[int, int, int]):
+        self.cfg = cfg
+        self.scale = ov._dpi_scale()
+        self.sw, self.sh, self.sx = screen
+        self._visible = bool(cfg.get("visible", False))
+        self.color = str(cfg.get("line_color", "#7FD3A0"))
+        self.alpha = float(cfg.get("line_alpha", 0.45))
+        self.wpx = max(2, int(cfg.get("line_width", 2) * self.scale))
+
+        self.root = tk.Toplevel(master)
+        self.root.overrideredirect(True)
+        self.root.attributes("-topmost", True)
+        self.root.configure(bg=self.color)
+        x = self.sx + (self.sw - self.wpx) // 2
+        self.root.geometry(f"{self.wpx}x{self.sh}+{x}+0")
+        self.root.update_idletasks()
+        hwnd = ov._top_hwnd(self.root)
+        ex = user32.GetWindowLongW(wt.HWND(hwnd), GWL_EXSTYLE)
+        ex |= WS_EX_TOOLWINDOW | WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE
+        user32.SetWindowLongW(wt.HWND(hwnd), GWL_EXSTYLE, ex)
+        self._apply()
+
+    def _apply(self) -> None:
+        try:
+            self.root.attributes("-alpha", self.alpha if self._visible else 0.0)
+        except Exception:                  # noqa: BLE001
+            pass
+
+    def set_visible(self, on: bool) -> None:
+        self._visible = bool(on)
+        try:
+            self.root.after(0, self._apply)
+        except Exception:                  # noqa: BLE001
+            pass
+
+    def destroy(self) -> None:
+        try:
+            self.root.destroy()
+        except Exception:                  # noqa: BLE001
+            pass
