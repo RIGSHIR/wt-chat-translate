@@ -71,7 +71,9 @@ class BombsiteTracker(threading.Thread):
         # 未开启显示时不去拉数据（省 CPU）；手机页面开关会把两边同步
         if cfg.get("visible", True):
             self.enabled.set()
-        self.types = list(cfg.get("target_types", ["point_of_interest", "bombing_point"]))
+        self.types = list(cfg.get("target_types",
+                                  ["airfield", "bombing_point", "point_of_interest"]))
+        self.enemy_only = bool(cfg.get("enemy_only", True))
         self.bomb_kind = str(cfg.get("bomb_kind", "500kg"))
         self.mode = str(cfg.get("target_mode", "index")).lower()
         self.index = max(1, int(cfg.get("target_index", 1)))   # 1-based，对应游戏「目标N」
@@ -102,6 +104,33 @@ class BombsiteTracker(threading.Thread):
         except Exception:                  # noqa: BLE001
             pass
 
+    def _center(self, o: dict):
+        """点对象用 x/y；区域对象（机场）用四角的中点。"""
+        try:
+            if "x" in o and "y" in o:
+                return float(o["x"]), float(o["y"])
+            if all(k in o for k in ("sx", "sy", "ex", "ey")):
+                return ((float(o["sx"]) + float(o["ex"])) / 2.0,
+                        (float(o["sy"]) + float(o["ey"])) / 2.0)
+        except Exception:                  # noqa: BLE001
+            pass
+        return None
+
+    @staticmethod
+    def _is_enemy(o: dict) -> bool:
+        """按颜色判敌我。用 color[] 数组更可靠：
+        敌方红 (250,12,0)、友方蓝 (23,77,255)、自己黄 (250,200,30)。
+        红分量高且绿分量低 → 敌。"""
+        c = o.get("color[]")
+        if isinstance(c, list) and len(c) >= 3:
+            try:
+                r, g = float(c[0]), float(c[1])
+                return r > 180 and g < 120
+            except Exception:              # noqa: BLE001
+                pass
+        s = str(o.get("color") or "").lower()
+        return s in ("#fa0c00", "#ff0000")
+
     def sample(self) -> dict | None:
         """返回 {'dist': 米, 'angle': 度, 'name': 类型} 或 None"""
         try:
@@ -118,10 +147,20 @@ class BombsiteTracker(threading.Thread):
         for o in objs:
             if o.get("icon") == "Player" or o.get("self") is True:
                 me = o
-        # 按 target_types 的顺序收集（前面的类型优先），
-        # point_of_interest = 游戏当前选中的任务目标；bombing_point = 地图上全部轰炸点
+        # 按 target_types 的顺序收集（前面的类型优先）。
+        # 机场是区域（sx/sy/ex/ey），轰炸点/兴趣点是点（x/y）——
+        # 统一转成中心坐标，否则机场会被当成“无坐标”而漏掉。
         for t in self.types:
-            targets.extend([o for o in objs if o.get("type") == t])
+            for o in objs:
+                if o.get("type") != t:
+                    continue
+                if self.enemy_only and not self._is_enemy(o):
+                    continue
+                c = self._center(o)
+                if c is None:
+                    continue
+                targets.append({"x": c[0], "y": c[1], "type": t,
+                                "color": o.get("color")})
         # Player 可能没带 type；再兜底找一次
         if me is None:
             for o in objs:

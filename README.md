@@ -296,7 +296,7 @@ New-NetFirewallRule -DisplayName "wt-chat-translate-8765" `
 |---|---|---|
 | `enabled` | true | |
 | `interval` | 0.8 | 轮询 `/map_obj.json` 的间隔 |
-| `target_types` | `["bombing_point"]` | 目标类型，可加 `point_of_interest` |
+| `target_types` | `["airfield","bombing_point","point_of_interest"]` | 按顺序优先；机场是区域对象 |
 | `align_tolerance` | 8 | 偏角小于此值判「已对准」（变绿）|
 | `x` / `y` | 9 / 470 | 位置（逻辑像素，默认在字幕面板上方）|
 | `alpha` | 0.92 | 背景黑条不透明度 |
@@ -357,6 +357,17 @@ New-NetFirewallRule -DisplayName "wt-chat-translate-8765" `
 | `line_width` | 2 | 逻辑像素宽 |
 | `line_color` | `#7FD3A0` | 颜色 |
 | `line_alpha` | 0.45 | 不透明度，太高会抢视线 |
+
+**机场与轰炸点的坐标形态不同**：
+
+```json
+{"type":"airfield","sx":0.92,"sy":0.88,"ex":0.87,"ey":0.89}   // 区域，取四角中点
+{"type":"bombing_point","x":0.39,"y":0.61}                     // 点
+```
+
+程序统一转成中心坐标，否则机场会被当成「无坐标」漏掉。
+`enemy_only: true` 时按颜色过滤：敌方红 `(250,12,0)`、友方蓝 `(23,77,255)`、
+自己黄 `(250,200,30)`——自己不会被误判为敌方。
 
 数据来源：`/map_obj.json` 里 `icon=Player` 的条目（含位置与 `dx,dy` 朝向向量）
 与 `type=bombing_point` 的坐标；`/map_info.json` 的 `grid_size` 把归一化距离换算成米。
