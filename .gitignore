@@ -1,6 +1,8 @@
 # 运行时产物
 state.json
 state.json.tmp
+climb_data.json
+climb_data.json.tmp
 
 # Python
 __pycache__/

@@ -119,9 +119,10 @@ climb:
   interval: 0.5          # 采样间隔（秒）
   bucket_kmh: 25         # 按 25 km/h 分桶统计
   samples_per_bucket: 15
-  min_buckets: 3         # 至少覆盖几个速度桶才给结论
-  min_span_kmh: 75       # 速度覆盖宽度不足则继续「学习中」
+  min_buckets: 2         # 至少覆盖几个速度桶才给结论（2 个桶 = 相邻 25km/h）
+  min_span_kmh: 25       # 速度覆盖宽度不足则继续「学习中」
   climb_min_mps: 3.0     # Vy 低于此值不当作爬升样本
+  alt_band_m: 3000       # 高度分层厚度；不同高度的最佳速度不同，不可混算
   width: 300
   height: 52
   x: 9

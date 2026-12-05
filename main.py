@@ -236,7 +236,9 @@ def main() -> int:
         try:
             import climb as climbmod
             climb_win = climbmod.ClimbWindow(overlay.master, cfg.get("climb", {}))
-            cad = climbmod.ClimbAdvisor(cfg.get("climb", {}), climb_win.update)
+            cad = climbmod.ClimbAdvisor(cfg.get("climb", {}), climb_win.update,
+                                        on_log=lambda s: print(s, flush=True),
+                                        data_path=HERE / "climb_data.json")
             cad.start()
             _cv = bool(cfg.get("climb", {}).get("visible", False))
             print(f"[爬升] 已加载（{'显示' if _cv else '默认隐藏'}，"

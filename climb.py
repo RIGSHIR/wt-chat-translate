@@ -39,7 +39,7 @@ COLOR_DIM = "#8A8A8A"
 class ClimbAdvisor(threading.Thread):
     """采样 /state，学习 (IAS, Vy) 关系并推荐最佳爬升速度。"""
 
-    def __init__(self, cfg: dict, on_update, on_log=print):
+    def __init__(self, cfg: dict, on_update, on_log=print, data_path=None):
         super().__init__(daemon=True, name="climb")
         self.cfg = cfg
         self.on_update = on_update
@@ -51,12 +51,20 @@ class ClimbAdvisor(threading.Thread):
         self.interval = float(cfg.get("interval", 0.5))
         self.bucket = float(cfg.get("bucket_kmh", 25))
         self.per_bucket = int(cfg.get("samples_per_bucket", 15))
-        self.min_buckets = int(cfg.get("min_buckets", 3))
-        self.min_span = float(cfg.get("min_span_kmh", 75))
+        self.min_buckets = int(cfg.get("min_buckets", 2))
+        self.min_span = float(cfg.get("min_span_kmh", 25))
         self.climb_min = float(cfg.get("climb_min_mps", 3.0))   # 低于此不当作爬升样本
+        self.band_m = float(cfg.get("alt_band_m", 3000))         # 高度分层厚度
         self.data: dict[int, deque] = {}
+        self.plane = ""
+        self.band = 0
         self._sess = requests.Session()
         self._sess.trust_env = False
+        # 跨会话持久化：{plane: {"band": {bucket: [vy,...]}}}
+        self.data_path = data_path
+        self._db: dict = {}
+        self._dirty = 0
+        self._load()
 
     def _state(self) -> dict | None:
         try:
@@ -65,33 +73,96 @@ class ClimbAdvisor(threading.Thread):
         except Exception:                  # noqa: BLE001
             return None
 
+    def _plane_type(self) -> str:
+        try:
+            r = self._sess.get(BASE + "/indicators", timeout=2)
+            return str(json.loads(r.content.decode("utf-8")).get("type") or "")
+        except Exception:                  # noqa: BLE001
+            return ""
+
+    # ── 持久化 ──
+    def _load(self) -> None:
+        if not self.data_path:
+            return
+        try:
+            from pathlib import Path
+            p = Path(self.data_path)
+            if p.exists():
+                self._db = json.loads(p.read_text("utf-8")) or {}
+                n = sum(len(v) for pl in self._db.values()
+                        for bd in pl.values() for v in bd.values())
+                self.on_log(f"[爬升] 已载入历史样本 {n} 条（{len(self._db)} 种机型）")
+        except Exception as e:             # noqa: BLE001
+            self.on_log(f"[爬升] 读取历史失败：{e}")
+
+    def _save(self, force: bool = False) -> None:
+        if not self.data_path or not self._dirty:
+            return
+        if not force and self._dirty < 15:
+            return
+        try:
+            from pathlib import Path
+            p = Path(self.data_path)
+            tmp = p.with_suffix(".tmp")
+            tmp.write_text(json.dumps(self._db, ensure_ascii=False), "utf-8")
+            tmp.replace(p)
+            self._dirty = 0
+        except Exception:                  # noqa: BLE001
+            pass
+
+    def _bucket_key(self, ias: float) -> str:
+        return str(int(ias // self.bucket) * int(self.bucket))
+
     def feed(self, ias: float, vy: float) -> None:
         if vy < self.climb_min:
             return                          # 不在爬升，不作为样本
         b = int(ias // self.bucket)
         d = self.data.setdefault(b, deque(maxlen=self.per_bucket))
         d.append(vy)
+        # 同时写进持久化库
+        if self.data_path and self.plane:
+            pl = self._db.setdefault(self.plane, {})
+            bd = pl.setdefault(str(int(self.band)), {})
+            lst = bd.setdefault(self._bucket_key(ias), [])
+            lst.append(round(vy, 2))
+            if len(lst) > 40:
+                del lst[:len(lst) - 40]
+            self._dirty += 1
 
     def best(self) -> dict | None:
-        """返回 {'best': 最佳速度, 'covered': 覆盖宽度, 'buckets': 有效桶数}"""
-        scores = {}
+        """只看当前机型 + 当前高度带（历史与会话内合并）。"""
+        scores: dict[float, float] = {}
+        # 会话内样本优先
         for b, d in self.data.items():
-            if len(d) >= 3:                 # 样本太少的桶不参与
-                scores[b] = statistics.median(d)
+            if len(d) >= 3:
+                scores[b * self.bucket] = statistics.median(d)
+        # 历史样本补充
+        if self.data_path and self.plane:
+            bd = (self._db.get(self.plane) or {}).get(str(int(self.band))) or {}
+            for k, lst in bd.items():
+                if len(lst) < 5:
+                    continue
+                v = statistics.median(lst)
+                key = float(k)
+                if key not in scores or v > scores[key]:
+                    scores[key] = v
         if len(scores) < self.min_buckets:
             return None
         lo, hi = min(scores), max(scores)
-        span = (hi - lo) * self.bucket
+        span = hi - lo
         if span < self.min_span:
             return None
         bb = max(scores, key=scores.get)
-        return {"best": (bb + 0.5) * self.bucket, "span": span,
-                "buckets": len(scores), "peak_vy": scores[bb]}
+        n = len(self.data.get(int(bb // self.bucket), []))
+        return {"best": bb + self.bucket / 2, "span": span,
+                "buckets": len(scores), "peak_vy": scores[bb],
+                "band": int(self.band), "plane": self.plane}
 
     def reset(self) -> None:
         self.data.clear()
 
     def run(self) -> None:
+        last_plane = ""
         while not self.stop_evt.is_set():
             if not self.enabled.is_set():
                 self.stop_evt.wait(0.5)
@@ -100,13 +171,23 @@ class ClimbAdvisor(threading.Thread):
             if st and st.get("valid"):
                 ias = st.get("IAS, km/h")
                 vy = st.get("Vy, m/s")
+                h = st.get("H, m")
+                if not self.plane or self.plane != last_plane:
+                    self.plane = self._plane_type() or self.plane
+                    last_plane = self.plane
+                if h is not None:
+                    self.band = int(float(h) // self.band_m) * int(self.band_m)
                 if ias is not None and vy is not None:
                     self.feed(float(ias), float(vy))
+                    best = self.best()
+                    cnt = len([1 for d_ in self.data.values() if len(d_) >= 3])
                     self.on_update({"ias": float(ias), "vy": float(vy),
-                                    "best": self.best()})
+                                    "best": best, "buckets": cnt})
+                    self._save()
             self.stop_evt.wait(self.interval)
 
     def stop(self) -> None:
+        self._save(force=True)
         self.stop_evt.set()
 
 
@@ -181,25 +262,31 @@ class ClimbWindow:
         vy_txt = f"{vy:+.1f} m/s"
 
         if d.get("best"):
-            b = d["best"]["best"]
+            info = d["best"]
+            b = info["best"]
+            band = info.get("band")
+            rng = f" · {band//1000}-{band//1000+3}km" if band else ""
             diff = ias - b
-            if abs(diff) <= 15:
+            if vy <= 0:
+                col, hint = COLOR_DIM, "未在爬升"
+            elif abs(diff) <= 15:
                 col, hint = COLOR_OK, "保持"
             elif diff > 0:
                 col, hint = COLOR_HINT, "减速"
             else:
                 col, hint = COLOR_HINT, "加速"
             self.cv.create_text(pad, mid - int(6 * s), anchor="w", fill=col,
-                                font=self._font, text=f"最佳爬升 {b:.0f}")
+                                font=self._font, text=f"最佳爬升 {b:.0f}{rng}")
             self.cv.create_text(pad, mid + int(15 * s), anchor="w", fill=COLOR_DIM,
                                 font=self._small,
                                 text=f"当前 {cur} · {hint}")
         else:
             self.cv.create_text(pad, mid - int(6 * s), anchor="w", fill=COLOR_DIM,
                                 font=self._font, text="最佳爬升 学习中")
+            cnt = d.get("buckets") or 0
             self.cv.create_text(pad, mid + int(15 * s), anchor="w", fill=COLOR_DIM,
                                 font=self._small,
-                                text=f"当前 {cur} · 用不同速度各爬一段")
+                                text=f"当前 {cur} · 已覆盖 {cnt} 段速度，多飞几局会累积")
 
         self.cv.create_text(self.w - pad, mid, anchor="e", fill=COLOR_OK,
                             font=self._font, text=vy_txt)
