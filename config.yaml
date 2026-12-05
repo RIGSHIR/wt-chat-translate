@@ -85,6 +85,25 @@ dispatch:
   public_base: ""     # 手机访问的云端地址，如 https://example.com/wt
   interval: 30        # 心跳间隔（秒），刷新在线状态
 
+# 轰炸任务点方位指示器（独立小窗口）
+bombsite:
+  enabled: true
+  interval: 0.8          # 数据刷新间隔（秒）
+  target_types: ["bombing_point"]   # 目标类型；可加 point_of_interest
+  target_mode: "index"   # index = 按地图目标顺序对应游戏「轰炸任务目标 N」
+                         # nearest = 取距离最近（实测会指错目标，不推荐）
+  target_index: 1        # index 模式下默认用第几个（1-based）；Ctrl+F10 可循环切换
+  align_tolerance: 8     # 偏角小于多少度算「已对准」
+  width: 300             # 逻辑像素
+  height: 62
+  x: 9                   # 距屏幕左
+  y: 470                 # 距屏幕顶（在字幕面板上方）
+  font_px: 17            # 主字号（物理像素）
+  font_small: 12
+  alpha: 0.92            # 背景黑条不透明度；太低会被背后的 HUD 透字干扰
+  click_through: true
+  trim_background: true
+
 # 中译英上下文
 context:
   max_msgs: 0         # 0 = 发送整局全部聊天；>0 = 只发最近 N 条（控制 token 与延迟）

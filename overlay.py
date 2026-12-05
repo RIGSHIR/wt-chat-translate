@@ -70,6 +70,7 @@ HWND_TOPMOST = -1
 
 VK_F12 = 0x7B
 VK_F9 = 0x78
+VK_F10 = 0x79
 VK_CONTROL = 0x11
 
 COLOR_ALL = "#8FE6A8"
@@ -135,6 +136,7 @@ class Overlay:
         self._rows: list[dict] = []
         self._seq = 0
         self.on_compose = None           # 由 main 注入：Ctrl+F9 输入中译英
+        self.on_cycle_target = None      # 由 main 注入：Ctrl+F10 切换轰炸目标
 
         # ── 底层：黑色色带（可整体调透明度）──
         self.bg = tk.Tk()
@@ -184,6 +186,9 @@ class Overlay:
         self._screen = self._resolve_screen()
         self._fixed_h = self._limit
         self._place()
+
+        # 轰炸点指示器需要挂在子窗口上，与字幕共用一个 mainloop
+        self.master = self.fg
 
         self.bg.after(120, self._tick)
         self.bg.after(4000, self._keep_topmost)
@@ -378,6 +383,10 @@ class Overlay:
         if self.on_compose and (user32.GetAsyncKeyState(VK_F9) & 0x8000) \
                 and (user32.GetAsyncKeyState(VK_CONTROL) & 0x8000):
             self.on_compose()
+            ctypes.windll.kernel32.Sleep(250)
+        if self.on_cycle_target and (user32.GetAsyncKeyState(VK_F10) & 0x8000) \
+                and (user32.GetAsyncKeyState(VK_CONTROL) & 0x8000):
+            self.on_cycle_target()
             ctypes.windll.kernel32.Sleep(250)
         self.bg.after(100, self._poll_keys)
 

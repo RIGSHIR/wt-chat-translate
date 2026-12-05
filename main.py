@@ -194,6 +194,25 @@ def main() -> int:
     if cfg["privacy"].get("allow_cloud", True) and translator._key_of(cfg["llm"]):
         threading.Thread(target=translator.warmup, daemon=True).start()
 
+    bomb = None
+    if cfg.get("bombsite", {}).get("enabled") and overlay is not None:
+        try:
+            import bombsite
+            bomb = bombsite.BombsiteWindow(overlay.master, cfg.get("bombsite", {}))
+            bst = bombsite.BombsiteTracker(cfg.get("bombsite", {}), bomb.update)
+            bst.start()
+
+            def _cycle() -> None:
+                i = bst.cycle()
+                print(f"[轰炸点] 切换到目标 {i}/{max(1, bst.count)}", flush=True)
+
+            overlay.on_cycle_target = _cycle
+            print(f"[轰炸点] 方位指示器已启动（Ctrl+F10 切换目标，当前 {bst.index}）",
+                  flush=True)
+        except Exception as e:             # noqa: BLE001
+            print(f"[轰炸点] 启动失败：{e}")
+            bomb = None
+
     def _on_battle_start() -> None:
         # 只显示当前对局：跳过旧对局积压 + 清空面板
         poller.align_evt.set()
