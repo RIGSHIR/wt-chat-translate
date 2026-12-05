@@ -22,3 +22,5 @@ __pycache__/
 
 # 个人本地配置（如果哪天需要放私密的东西）
 config.local.yaml
+# dispatch.py 上传用的临时文件
+_dispatch_url.json
