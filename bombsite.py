@@ -218,12 +218,13 @@ class BombsiteWindow:
 
         self.root.geometry(f"{self.w}x{self.h}+{self.x}+{self.y}")
         self.root.update_idletasks()
-        hwnd = ov._top_hwnd(self.root)
-        ex = user32.GetWindowLongW(wt.HWND(hwnd), GWL_EXSTYLE)
-        ex |= WS_EX_TOOLWINDOW
-        if cfg.get("click_through", True):
-            ex |= WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE
-        user32.SetWindowLongW(wt.HWND(hwnd), GWL_EXSTYLE, ex)
+        self.hwnd = ov._top_hwnd(self.root)
+        self._ex = user32.GetWindowLongW(wt.HWND(self.hwnd), GWL_EXSTYLE)
+        self._ex |= WS_EX_TOOLWINDOW
+        self._ct = bool(cfg.get("click_through", True))
+        if self._ct:
+            self._ex |= WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE
+        user32.SetWindowLongW(wt.HWND(self.hwnd), GWL_EXSTYLE, self._ex)
 
         self._font = ("Microsoft YaHei UI", -font_px)
         self._small = ("Segoe UI", -small_px)
@@ -340,6 +341,13 @@ class BombsiteWindow:
                 self.root.attributes("-alpha", a if self._visible else 0.0)
             except Exception:              # noqa: BLE001
                 pass
+            # tkinter 改 alpha 会重置窗口样式，必须补回穿透位，
+            # 否则鼠标会点到这个小窗口上
+            if self._ct:
+                try:
+                    user32.SetWindowLongW(wt.HWND(self.hwnd), GWL_EXSTYLE, self._ex)
+                except Exception:          # noqa: BLE001
+                    pass
         try:
             self.root.after(0, _do)
         except Exception:                  # noqa: BLE001
@@ -364,20 +372,35 @@ class CenterLine:
         self.root.overrideredirect(True)
         self.root.attributes("-topmost", True)
         self.root.configure(bg=self.color)
+        # 先设 alpha（tkinter 会重写一次窗口样式），再补 TRANSPARENT，
+        # 否则设完样式再改 alpha 会把 TRANSPARENT 清掉，导致鼠标点到竖线。
+        self.root.attributes("-alpha", self.alpha if self._visible else 0.0)
         x = self.sx + (self.sw - self.wpx) // 2
         self.root.geometry(f"{self.wpx}x{self.sh}+{x}+0")
         self.root.update_idletasks()
-        hwnd = ov._top_hwnd(self.root)
-        ex = user32.GetWindowLongW(wt.HWND(hwnd), GWL_EXSTYLE)
-        ex |= WS_EX_TOOLWINDOW | WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE
-        user32.SetWindowLongW(wt.HWND(hwnd), GWL_EXSTYLE, ex)
+        self.hwnd = ov._top_hwnd(self.root)
+        self._click_through()
         self._apply()
+
+    def _click_through(self) -> None:
+        """给顶层和所有子窗口都加 TRANSPARENT，确保鼠标完全穿透。"""
+        for h in (self.hwnd, self.root.winfo_id()):
+            try:
+                ex = user32.GetWindowLongW(wt.HWND(h), GWL_EXSTYLE)
+                user32.SetWindowLongW(
+                    wt.HWND(h), GWL_EXSTYLE,
+                    ex | WS_EX_TOOLWINDOW | WS_EX_LAYERED
+                    | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE)
+            except Exception:              # noqa: BLE001
+                pass
 
     def _apply(self) -> None:
         try:
             self.root.attributes("-alpha", self.alpha if self._visible else 0.0)
         except Exception:                  # noqa: BLE001
             pass
+        # tkinter 改 alpha 后可能重置样式，这里立即补回
+        self._click_through()
 
     def set_visible(self, on: bool) -> None:
         self._visible = bool(on)

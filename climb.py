@@ -134,11 +134,11 @@ class ClimbWindow:
         self.cv.pack(fill="both", expand=True)
         self.root.geometry(f"{self.w}x{self.h}+{x}+{y}")
         self.root.update_idletasks()
-        hwnd = ov._top_hwnd(self.root)
-        ex = self._ex = user32.GetWindowLongW(wt.HWND(hwnd), GWL_EXSTYLE)
-        user32.SetWindowLongW(wt.HWND(hwnd), GWL_EXSTYLE,
-                              ex | WS_EX_TOOLWINDOW | WS_EX_LAYERED
-                              | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE)
+        self.hwnd = ov._top_hwnd(self.root)
+        ex = user32.GetWindowLongW(wt.HWND(self.hwnd), GWL_EXSTYLE)
+        self._ex = (ex | WS_EX_TOOLWINDOW | WS_EX_LAYERED
+                    | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE)
+        user32.SetWindowLongW(wt.HWND(self.hwnd), GWL_EXSTYLE, self._ex)
         self._font = ("Microsoft YaHei UI", -fp)
         self._small = ("Segoe UI", -sp)
         self._visible = bool(cfg.get("visible", False))
@@ -215,6 +215,11 @@ class ClimbWindow:
         def _do():
             try:
                 self.root.attributes("-alpha", self._alpha if self._visible else 0.0)
+            except Exception:              # noqa: BLE001
+                pass
+            # 补回穿透位（改 alpha 后 tkinter 会重置样式）
+            try:
+                user32.SetWindowLongW(wt.HWND(self.hwnd), GWL_EXSTYLE, self._ex)
             except Exception:              # noqa: BLE001
                 pass
         try:
