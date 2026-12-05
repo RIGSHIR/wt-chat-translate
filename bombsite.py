@@ -221,6 +221,10 @@ class BombsiteWindow:
         dist = d["dist"]
         aa = abs(ang)
         right = ang > 0
+        # index 模式下显示目标编号（对应游戏「轰炸任务目标 N」）
+        tag = ""
+        if d.get("index"):
+            tag = f" · {d['index']}/{d.get('count', '?')}"
 
         if aa <= self.tol:
             color, arrow, txt = COLOR_ALIGNED, "▲", "已对准"
