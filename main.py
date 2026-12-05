@@ -207,8 +207,9 @@ def main() -> int:
                 print(f"[轰炸点] 切换到目标 {i}/{max(1, bst.count)}", flush=True)
 
             overlay.on_cycle_target = _cycle
-            print(f"[轰炸点] 方位指示器已启动（Ctrl+F10 切换目标，当前 {bst.index}）",
-                  flush=True)
+            _vis = bool(cfg.get("bombsite", {}).get("visible", True))
+            print(f"[轰炸点] 已加载（{'显示' if _vis else '默认隐藏，可在手机页面开启'}，"
+                  f"Ctrl+F10 切换目标，当前 {bst.index}）", flush=True)
         except Exception as e:             # noqa: BLE001
             print(f"[轰炸点] 启动失败：{e}")
             bomb = None

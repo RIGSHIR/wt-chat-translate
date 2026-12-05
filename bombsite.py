@@ -66,7 +66,9 @@ class BombsiteTracker(threading.Thread):
         self.smooth = max(0, int(cfg.get("smoothing", 3)))   # 平滑窗口（次）
         self._buf: list[tuple[float, float]] = []
         self.enabled = threading.Event()
-        self.enabled.set()          # 默认开；手机页关闭后置为 clear
+        # 未开启显示时不去拉数据（省 CPU）；手机页面开关会把两边同步
+        if cfg.get("visible", True):
+            self.enabled.set()
         self.types = list(cfg.get("target_types", ["point_of_interest", "bombing_point"]))
         self.mode = str(cfg.get("target_mode", "index")).lower()
         self.index = max(1, int(cfg.get("target_index", 1)))   # 1-based，对应游戏「目标N」

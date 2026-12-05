@@ -87,7 +87,8 @@ dispatch:
 
 # 轰炸任务点方位指示器（独立小窗口）
 bombsite:
-  enabled: true
+  enabled: true          # 是否加载该模块（须为 true 才能在手机页面上开关它）
+  visible: false         # 首次安装默认不显示；可手机页面开关或改 true
   interval: 0.1          # 采样间隔（秒）。游戏端实测 16.7Hz 更新，单次请求 ~10ms
   smoothing: 3           # 角度平滑窗口（次）；0/1 = 不平滑。高频下不平滑会呈噪声
   target_types: ["point_of_interest", "bombing_point"]
@@ -121,7 +122,7 @@ keepalive:
 
 # 中译英代发：按 Ctrl+F9 弹出输入框，回车后翻成英文并代你打出去
 compose:
-  enabled: true
+  enabled: false      # 首次安装默认关闭；需要的用户自行开启
   mode: "clipboard"   # clipboard=只译好并复制，你按 Enter/Ctrl+V/Enter；inject=尝试自动打字
                       # 实测这台机器上 inject 无效：游戏会丢弃合成按键
   method: "type"      # inject 模式下的打字方式：type=逐字注入 / paste=剪贴板粘贴
@@ -133,7 +134,7 @@ compose:
 
 # 局域网手机发送：手机上开网页输中文，电脑这边译成英文并代发
 web:
-  enabled: true
+  enabled: false      # 首次安装默认关闭；需要时开启（别忘了防火墙放行）
   host: "0.0.0.0"     # 0.0.0.0 = 局域网内其他设备可访问
   port: 8765
   token: ""           # 留空 = 每次启动随机生成 4 位 PIN，启动日志里会打印
