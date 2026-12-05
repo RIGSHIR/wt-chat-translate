@@ -25,14 +25,26 @@ def rho(h: float) -> float:
     return RHO0 * math.exp(-max(h, -500.0) / SCALE_H)
 
 
-# 典型弹体（估算值，非拆包精确数据）
-# k = ½·Cd·A/m，单位 1/m；终端速度 v_t = √(g/k)
-PRESETS = {
-    "100kg":  {"k": 3.2e-4, "note": "小型炸弹，终端速度约 175 m/s"},
-    "250kg":  {"k": 1.9e-4, "note": "中型炸弹，终端速度约 228 m/s"},
-    "500kg":  {"k": 8.6e-5, "note": "典型 500kg，终端速度约 338 m/s"},
-    "1000kg": {"k": 5.6e-5, "note": "重型炸弹，终端速度约 418 m/s"},
+from bomb_data import BOMBS, BY_NAME   # noqa: E402
+
+# 弹道参数全部来自拆包：k = ½·dragCx·A/m，A = π(caliber/2)²
+# 注意：反推的终端速度 600-1200 m/s 高于真实炸弹（250-350），
+# 说明游戏内部阻力公式另有一层系数；绝对值偏乐观，相对比例可用。
+PRESETS = {b["name"]: {"k": b["k"], "mass": b["mass"],
+                       "note": f'{b["nation"]}系 {b["mass"]:.0f}kg'} for b in BOMBS}
+
+# 旧配置兼容：按吨位挑对应弹种
+ALIASES = {
+    "100kg": "FAB-100", "250kg": "FAB-250",
+    "500kg": "FAB-500", "1000kg": "FAB-1000",
 }
+
+
+def resolve(name: str) -> str:
+    """把配置里的弹种名规整成 PRESETS 的键。"""
+    if name in PRESETS:
+        return name
+    return ALIASES.get(name, "FAB-500")
 
 
 def fall_time_vacuum(h: float, vy0: float) -> float:
@@ -71,7 +83,7 @@ def simulate(h: float, vy0: float, vh0: float, k: float,
 
 def compare(h: float, vy0: float, vh0: float, preset: str = "500kg") -> dict:
     """真空 vs 带阻力，便于看差异。"""
-    k = PRESETS[preset]["k"]
+    k = PRESETS[resolve(preset)]["k"]
     tv, xv = range_vacuum(h, vy0, vh0)
     d = simulate(h, vy0, vh0, k)
     return {
@@ -128,13 +140,13 @@ if __name__ == "__main__":
         ("1000m 上仰 +25° 600km/h", 1000, 70, 151),
     ]
     for name, h, vy, vh in cases:
-        r = compare(h, vy, vh, "500kg")
+        r = compare(h, vy, vh, "FAB-500")
         print(f"{name:<28}{r['vacuum']['t']:>8.1f}{r['drag']['t']:>8.1f}"
               f"{r['dt_pct']:>7.0f}%{r['vacuum']['range']:>10.0f}"
               f"{r['drag']['range']:>10.0f}{r['dx_pct']:>7.0f}%")
 
     print("\n=== 不同弹重（3000m 水平 500km/h，看阻力敏感度）===")
-    for p in PRESETS:
+    for p in list(PRESETS)[:8]:
         r = compare(3000, 0, 139, p)
         print(f"  {p:<8} t={r['drag']['t']:6.1f}s (+{r['dt_pct']:4.0f}%)  "
               f"射程={r['drag']['range']:6.0f}m ({r['dx_pct']:+4.0f}%)  "
@@ -144,7 +156,7 @@ if __name__ == "__main__":
 
     print()
     print("=== 投弹倒计时示例（500kg，3000m 高空接近）===")
-    k = PRESETS["500kg"]["k"]
+    k = PRESETS["FAB-500"]["k"]
     h, vy, vh = 3000, 0, 139
     for dist in (8000, 5000, 4000, 3500, 3200, 3100, 3000):
         r = release_countdown(dist, h, vy, vh, k)

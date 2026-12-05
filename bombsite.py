@@ -176,7 +176,7 @@ class BombsiteTracker(threading.Thread):
 
     def _release(self, dist_m: float) -> dict | None:
         """用当前姿态算到投弹点的倒计时；缺数据或不支持弹种则返回 None。"""
-        preset = ballistics.PRESETS.get(self.bomb_kind)
+        preset = ballistics.PRESETS.get(ballistics.resolve(self.bomb_kind))
         if not preset:
             return None
         try:

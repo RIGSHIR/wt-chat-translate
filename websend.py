@@ -54,8 +54,8 @@ button:disabled{background:#3a3a3a;color:#777}
   border-radius:50%;background:#888;transition:transform .18s,background .18s}
 .sw input{display:none}
 .sw input:checked + .track{background:#2f6f4f}
-.picks{display:flex;gap:8px;margin-top:8px}
-.pick{flex:1;padding:10px 4px;text-align:center;font-size:14px;border-radius:10px;
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pick{flex:0 0 calc(25% - 6px);padding:9px 4px;text-align:center;font-size:13px;border-radius:10px;
   background:#1a1a1a;border:1px solid #2f2f2f;color:#aaa}
 .pick.on{background:#24463a;border-color:#7fd3a0;color:#d6f5e4;font-weight:600}
 .sw input:checked + .track::after{transform:translateX(20px);background:#7fd3a0}
