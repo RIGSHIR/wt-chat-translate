@@ -88,7 +88,8 @@ dispatch:
 # 轰炸任务点方位指示器（独立小窗口）
 bombsite:
   enabled: true
-  interval: 0.8          # 数据刷新间隔（秒）
+  interval: 0.1          # 采样间隔（秒）。游戏端实测 16.7Hz 更新，单次请求 ~10ms
+  smoothing: 3           # 角度平滑窗口（次）；0/1 = 不平滑。高频下不平滑会呈噪声
   target_types: ["point_of_interest", "bombing_point"]
                          # 按顺序优先：point_of_interest = 游戏当前选中的任务目标
                          #（实测它在正前方时 bombing_point 全在侧后方）

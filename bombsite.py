@@ -62,7 +62,9 @@ class BombsiteTracker(threading.Thread):
         self.on_update = on_update
         self.on_log = on_log
         self.stop_evt = threading.Event()
-        self.interval = float(cfg.get("interval", 0.8))
+        self.interval = float(cfg.get("interval", 0.1))
+        self.smooth = max(0, int(cfg.get("smoothing", 3)))   # 平滑窗口（次）
+        self._buf: list[tuple[float, float]] = []
         self.types = list(cfg.get("target_types", ["point_of_interest", "bombing_point"]))
         self.mode = str(cfg.get("target_mode", "index")).lower()
         self.index = max(1, int(cfg.get("target_index", 1)))   # 1-based，对应游戏「目标N」
@@ -144,8 +146,23 @@ class BombsiteTracker(threading.Thread):
         dist = math.hypot(vx, vy) * self.scale
         dot = dx * vx + dy * vy
         cross = dx * vy - dy * vx
-        ang = math.degrees(math.atan2(cross, dot))
-        return {"dist": dist, "angle": ang, "name": pick.get("type", "?"),
+        raw = math.degrees(math.atan2(cross, dot))
+
+        # 平滑：用单位向量求和避免 ±180° 环绕问题（不然 179 与 -179 会平均成 0）
+        ang = raw
+        if self.smooth > 1:
+            self._buf.append((math.sin(math.radians(raw)),
+                              math.cos(math.radians(raw))))
+            if len(self._buf) > self.smooth:
+                self._buf.pop(0)
+            if len(self._buf) >= 2:
+                s_ = sum(b[0] for b in self._buf)
+                c_ = sum(b[1] for b in self._buf)
+                if abs(s_) > 1e-9 or abs(c_) > 1e-9:
+                    ang = math.degrees(math.atan2(s_, c_))
+
+        return {"dist": dist, "angle": ang, "angle_raw": raw,
+                "name": pick.get("type", "?"),
                 "index": idx, "count": len(targets)}
 
     def run(self) -> None:
@@ -220,7 +237,7 @@ class BombsiteWindow:
             self._has_pending = False
         if has:
             self._draw(got)
-        self.root.after(120, self._drain)
+        self.root.after(50, self._drain)      # 20Hz 检查，有新数据才重绘
 
     # ── 绘制 ──
     def _draw(self, d: dict | None) -> None:
