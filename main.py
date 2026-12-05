@@ -195,25 +195,19 @@ def main() -> int:
         threading.Thread(target=translator.warmup, daemon=True).start()
 
     bomb = None
-    if cfg.get("bombsite", {}).get("enabled") and overlay is not None:
+    if cfg.get("dropcalc", {}).get("enabled") and overlay is not None:
         try:
-            import bombsite
-            bomb = bombsite.BombsiteWindow(overlay.master, cfg.get("bombsite", {}))
-            line = bombsite.CenterLine(overlay.master, cfg.get("bombsite", {}),
-                                       overlay._screen)
-            bst = bombsite.BombsiteTracker(cfg.get("bombsite", {}), bomb.update)
-            bst.start()
-
-            def _cycle() -> None:
-                i = bst.cycle()
-                print(f"[轰炸点] 切换到目标 {i}/{max(1, bst.count)}", flush=True)
-
-            overlay.on_cycle_target = _cycle
-            _vis = bool(cfg.get("bombsite", {}).get("visible", True))
-            print(f"[轰炸点] 已加载（{'显示' if _vis else '默认隐藏，可在手机页面开启'}，"
-                  f"Ctrl+F10 切换目标，当前 {bst.index}）", flush=True)
+            import dropcalc
+            dc = cfg.get("dropcalc", {})
+            bomb = dropcalc.DropWindow(overlay.master, dc)
+            line = dropcalc.CenterLine(overlay.master, dc, overlay._screen)
+            dt = dropcalc.DropTracker(dc, bomb.update)
+            dt.start()
+            _vis = bool(dc.get("visible", False))
+            print(f"[弹道] 已加载（{'显示' if _vis else '默认隐藏，可在手机页面开启'}，"
+                  f"弹种 {dt.bomb_kind}）", flush=True)
         except Exception as e:             # noqa: BLE001
-            print(f"[轰炸点] 启动失败：{e}")
+            print(f"[弹道] 启动失败：{e}")
             bomb = None
 
     # 手机页面可控制的开关（需在 web 启动前注册）
@@ -221,12 +215,12 @@ def main() -> int:
     if bomb is not None:
         def _bs_set(on: bool) -> None:
             bomb.set_visible(on)
-            line.set_visible(on)          # 中心竖线与指示器同开关
+            line.set_visible(on)          # 中心竖线与弹道条同开关
             if on:
-                bst.enabled.set()
+                dt.enabled.set()
             else:
-                bst.enabled.clear()
-            print(f"[轰炸点] {'显示' if on else '隐藏'}", flush=True)
+                dt.enabled.clear()
+            print(f"[弹道] {'显示' if on else '隐藏'}", flush=True)
         bomb_ctl = _bs_set
 
     # 最佳爬升速度
@@ -280,18 +274,18 @@ def main() -> int:
                                         poller, int(cfg.get("context", {}).get("max_msgs", 0))))
             url = web.start()
             if bomb is not None and bomb_ctl is not None:
-                web.register("bombsite", "轰炸点指示器 + 中心线",
+                web.register("dropcalc", "弹道计算 + 中心线",
                              lambda: bomb.visible, bomb_ctl)
                 try:
                     import ballistics as _bs
                     _kinds = list(_bs.PRESETS.keys())
 
                     def _set_kind(v: str) -> None:
-                        bst.bomb_kind = v
-                        print(f"[轰炸点] 弹种 → {v}", flush=True)
+                        dt.set_kind(v)
+                        print(f"[弹道] 弹种 → {v}", flush=True)
 
                     web.register_choice("bombkind", "投弹弹种", _kinds,
-                                        lambda: bst.bomb_kind, _set_kind)
+                                        lambda: dt.bomb_kind, _set_kind)
                 except Exception as e:     # noqa: BLE001
                     print(f"[轰炸点] 弹种选择器注册失败：{e}")
             if climb_win is not None and climb_ctl is not None:
