@@ -317,7 +317,24 @@ New-NetFirewallRule -DisplayName "wt-chat-translate-8765" `
 | `bar_range` | 5 | 角度条半量程（±5°）|
 | `bomb_kind` | `FAB-500` | 弹种（`bomb_data.py` 14 种，手机切换）|
 | `min_speed_kmh` | 60 | 低于此速度不算弹道 |
-| `line_width` / `line_color` / `line_alpha` | 2 / `#7FD3A0` / 0.45 | 中心竖线 |
+#### 中心竖线 + 倒计时标尺
+
+| 键 | 默认 | 说明 |
+|---|---|---|
+| `line_width` / `line_color` / `line_alpha` | 2 / `#7FD3A0` / 0.5 | 竖线与刻度 |
+| `tick_count` | 10 | 上半屏十等分刻度（每格 = 1 秒）|
+| `tick_len` | 7 | 刻度半长（逻辑像素）|
+| `countdown_full` | 10 | 满量程秒数：10s 在屏幕顶端，0s 到中心 |
+| `bar_len` / `bar_thick` | 22 / 3 | 滚动横条尺寸 |
+| `bar_color` / `bar_color_warn` / `bar_color_hot` | 白 / 黄 / 红 | >3s 白、≤3s 黄、≤0.5s 红 |
+
+屏幕上半部被十等分，中心是 0 秒（投放点），每向上一格多 1 秒。
+一个横条随倒计时自上而下移动，**到中心即该投弹**。
+
+> 实现上是一组纯色小窗口（竖线 1 + 刻度 10 + 横条 1），而不是一个大画布。
+> 因为实测：layered 窗口一旦加 `WS_EX_TRANSPARENT`（鼠标穿透），
+> `transparentcolor` 色键就失效，整个窗口变成不透明黑块；不加穿透又会挡鼠标。
+> 纯色窗口 + `-alpha` 的组合同样已验证可行（字幕层用的就是它）。
 
 ### climb —— 最佳爬升速度
 

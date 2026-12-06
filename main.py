@@ -201,7 +201,15 @@ def main() -> int:
             dc = cfg.get("bombsite", {})
             bomb = dropcalc.BombsiteWindow(overlay.master, dc)
             line = dropcalc.CenterLine(overlay.master, dc, overlay._screen)
-            dt = dropcalc.BombsiteTracker(dc, bomb.update)
+            def _on_sample(d) -> None:
+                bomb.update(d)
+                # 把倒计时同步给中心竖线的滚动横条
+                t_ = None
+                if d and d.get("release"):
+                    t_ = d["release"].get("t")
+                line.update_countdown(t_)
+
+            dt = dropcalc.BombsiteTracker(dc, _on_sample)
             dt.start()
             def _cycle() -> None:
                 i = dt.cycle()

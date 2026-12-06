@@ -113,9 +113,18 @@ bombsite:
   font_small: 11
   alpha: 0.9
   click_through: true
-  line_width: 2          # 中心竖线
-  line_color: "#7FD3A0"
-  line_alpha: 0.45
+  # 中心竖线 + 倒计时标尺
+  line_width: 2          # 竖线宽（逻辑像素）
+  line_color: "#7FD3A0"  # 竖线与刻度颜色
+  line_alpha: 0.5        # 整体不透明度
+  tick_count: 10         # 上半屏十等分刻度 = 满量程秒数
+  tick_len: 7            # 刻度半长
+  bar_len: 22            # 倒计时横条半长
+  bar_thick: 3           # 横条粗细
+  countdown_full: 10     # 满量程秒数：10s 在屏幕顶端，0s 到中心
+  bar_color: "#FFFFFF"   # 横条颜色（>3s）
+  bar_color_warn: "#FFD24D"   # 3s 内转黄
+  bar_color_hot: "#FF4D4D"    # 0.5s 内转红
 
 # 最佳爬升速度（数据驱动：需自己在不同速度各爬一段才会收敛）
 climb:

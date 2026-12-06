@@ -424,57 +424,131 @@ class BombsiteWindow:
 
 
 class CenterLine:
-    """贯穿屏幕中心的淡绿色竖线，与指示器同开关。"""
+    """屏幕中心竖线 + 倒计时标尺（十等分刻度 + 滚动横条）。
+
+    为什么不用一个大画布窗口：实测 layered 窗口一旦加 WS_EX_TRANSPARENT
+    （鼠标穿透），色键（transparentcolor）就会失效，整个窗口变不透明黑块；
+    而不加穿透又会挡住鼠标点击。两条路都走不通。
+
+    所以改为**一组纯色小窗口**：每个窗口只用一个纯色背景 + 整体 alpha，
+    这是 overlay 字幕层已验证可行的组合。竖线 1 个、刻度 10 个、
+    横条 1 个，共 12 个，各自独立定位。
+    """
 
     def __init__(self, master, cfg: dict, screen: tuple[int, int, int]):
+        self._master = master
         self.cfg = cfg
         self.scale = ov._dpi_scale()
         self.sw, self.sh, self.sx = screen
         self._visible = bool(cfg.get("visible", False))
         self.color = str(cfg.get("line_color", "#7FD3A0"))
-        self.alpha = float(cfg.get("line_alpha", 0.45))
-        self.wpx = max(2, int(cfg.get("line_width", 2) * self.scale))
+        self.alpha = float(cfg.get("line_alpha", 0.5))
+        self.linew = max(2, int(cfg.get("line_width", 2) * self.scale))
+        self.ticks = max(3, int(cfg.get("tick_count", 10)))
+        self.tick_len = max(4, int(cfg.get("tick_len", 7) * self.scale))
+        self.bar_len = max(8, int(cfg.get("bar_len", 22) * self.scale))
+        self.bar_thick = max(2, int(cfg.get("bar_thick", 3) * self.scale))
+        self.full = float(cfg.get("countdown_full", 10))
+        self.bar_ok = str(cfg.get("bar_color", "#FFFFFF"))
+        self.bar_warn = str(cfg.get("bar_color_warn", "#FFD24D"))
+        self.bar_hot = str(cfg.get("bar_color_hot", "#FF4D4D"))
+        self._t = None
+        self._wins: list[tk.Toplevel] = []
 
-        self.root = tk.Toplevel(master)
-        self.root.overrideredirect(True)
-        self.root.attributes("-topmost", True)
-        self.root.configure(bg=self.color)
-        # 先设 alpha（tkinter 会重写窗口样式），再补 TRANSPARENT
-        self.root.attributes("-alpha", self.alpha if self._visible else 0.0)
-        x = self.sx + (self.sw - self.wpx) // 2
-        self.root.geometry(f"{self.wpx}x{self.sh}+{x}+0")
-        self.root.update_idletasks()
-        self.hwnd = ov._top_hwnd(self.root)
-        self._click_through()
+        self.cx = self.sx + self.sw // 2
+        self.cy = self.sh // 2
+
+        # 竖线
+        self.line = self._mk(self.linew, self.sh, self.cx - self.linew // 2, 0,
+                             self.color)
+        # 上半屏十等分刻度：中间实段 + 两侧细段合成一条
+        for i in range(1, self.ticks + 1):
+            y = int(self.cy - i * (self.cy / float(self.ticks)))
+            half = self.tick_len if i % 5 else int(self.tick_len * 1.8)
+            th = max(1, int(1 * self.scale))
+            self._mk(half * 2, th, self.cx - half, y - th // 2, self.color)
+        # 横条（最后创建，压在刻度之上）
+        self.bar = self._mk(self.bar_len * 2, self.bar_thick,
+                            self.cx - self.bar_len, -100, self.bar_ok)
         self._apply()
 
-    def _click_through(self) -> None:
-        for h in (self.hwnd, self.root.winfo_id()):
-            try:
-                ex = user32.GetWindowLongW(wt.HWND(h), GWL_EXSTYLE)
-                user32.SetWindowLongW(
-                    wt.HWND(h), GWL_EXSTYLE,
-                    ex | WS_EX_TOOLWINDOW | WS_EX_LAYERED
-                    | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE)
-            except Exception:              # noqa: BLE001
-                pass
-
-    def _apply(self) -> None:
+    # ── 单个纯色窗口 ──
+    def _mk(self, w: int, h: int, x: int, y: int, color: str) -> tk.Toplevel:
+        win = tk.Toplevel(self.root_master())
+        win.overrideredirect(True)
+        win.attributes("-topmost", True)
+        win.configure(bg=color)
+        win.attributes("-alpha", self.alpha if self._visible else 0.0)
+        win.geometry(f"{w}x{h}+{x}+{y}")
+        win.update_idletasks()
+        hwnd = ov._top_hwnd(win)
         try:
-            self.root.attributes("-alpha", self.alpha if self._visible else 0.0)
+            ex = user32.GetWindowLongW(wt.HWND(hwnd), GWL_EXSTYLE)
+            user32.SetWindowLongW(
+                wt.HWND(hwnd), GWL_EXSTYLE,
+                ex | WS_EX_TOOLWINDOW | WS_EX_LAYERED
+                | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE)
         except Exception:                  # noqa: BLE001
             pass
-        self._click_through()
+        self._wins.append(win)
+        return win
+
+    def root_master(self):
+        return self._master
+
+    # ── 倒计时横条 ──
+    def update_countdown(self, t) -> None:
+        self._t = t
+        if not self._visible:
+            return
+        try:
+            self.bar.after(0, lambda: self._move_bar(self._t))
+        except Exception:                  # noqa: BLE001
+            pass
+
+    def _move_bar(self, t) -> None:
+        try:
+            tv = float(t)
+        except Exception:                  # noqa: BLE001
+            self.bar.geometry(f"{self.bar_len * 2}x{self.bar_thick}+"
+                              f"{self.cx - self.bar_len}+{-100}")
+            return
+        if tv < -0.2 or tv > self.full:
+            self.bar.geometry(f"{self.bar_len * 2}x{self.bar_thick}+"
+                              f"{self.cx - self.bar_len}+{-100}")
+            return
+        frac = max(0.0, min(1.0, tv / self.full))
+        y = int(self.cy - frac * self.cy) - self.bar_thick // 2
+        col = self.bar_hot if tv <= 0.5 else (
+            self.bar_warn if tv <= 3 else self.bar_ok)
+        try:
+            self.bar.configure(bg=col)
+        except Exception:                  # noqa: BLE001
+            pass
+        self.bar.geometry(f"{self.bar_len * 2}x{self.bar_thick}+"
+                          f"{self.cx - self.bar_len}+{y}")
+
+    # ── 显隐 ──
+    def _apply(self) -> None:
+        a = self.alpha if self._visible else 0.0
+        for w in self._wins:
+            try:
+                w.attributes("-alpha", a)
+            except Exception:              # noqa: BLE001
+                pass
 
     def set_visible(self, on: bool) -> None:
         self._visible = bool(on)
         try:
-            self.root.after(0, self._apply)
+            self._wins[0].after(0, self._apply)
         except Exception:                  # noqa: BLE001
             pass
+        if self._visible and self._t is not None:
+            self.update_countdown(self._t)
 
     def destroy(self) -> None:
-        try:
-            self.root.destroy()
-        except Exception:                  # noqa: BLE001
-            pass
+        for w in self._wins:
+            try:
+                w.destroy()
+            except Exception:              # noqa: BLE001
+                pass
