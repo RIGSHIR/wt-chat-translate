@@ -96,6 +96,9 @@ bombsite:
   k_scale: 1.0           # 阻力校准系数。拆包 dragCx 直接算出的 k 偏乐观
                          # （终端速度 800-1200 m/s，真实炸弹 250-350），
                          # 实测滞空偏短时按比例调大；见技术记录「阻力校准」
+  target_alt_m: 0        # 目标海拔（米）。炸弹下落距离 = 飞机海拔 − 此值。
+                         # 接口拿不到地形高度，炸山地机场时务必填对，
+                         # 例：机场在 800m 高地上就填 800
 
   # 目标识别
   target_types: ["point_of_interest", "airfield", "bombing_point"]

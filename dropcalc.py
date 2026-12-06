@@ -86,6 +86,9 @@ class BombsiteTracker(threading.Thread):
         # 阻力校准系数：拆包 dragCx 直接算出的 k 偏乐观（终端速度 800-1200 m/s，
         # 真实炸弹 250-350），实测校准后需要放大。1.0 = 不做修正。
         self.k_scale = float(cfg.get("k_scale", 1.0))
+        # 目标海拔：炸弹下落距离是「飞机海拔 − 目标海拔」。
+        # 接口拿不到地形高度（radio_altitude 常为 0），只能手填。
+        self.target_alt = float(cfg.get("target_alt_m", 0.0))
         self.min_speed = float(cfg.get("min_speed_kmh", 60))
         self.scale = 65536.0
         self._grid_ok = False
@@ -159,14 +162,19 @@ class BombsiteTracker(threading.Thread):
             return None
         vy = float(vy)
         vh = math.sqrt(max(0.0, tas_ms * tas_ms - vy * vy))
+        # 实际下落高度 = 飞机海拔 − 目标海拔
+        h_eff = float(h) - self.target_alt
+        if h_eff < 50.0:                    # 已在目标高度以下，无意义
+            return None
         kk = preset["k"] * self.k_scale
-        d = ballistics.simulate(float(h), vy, vh, kk)
+        d = ballistics.simulate(h_eff, vy, vh, kk)
         out = {"range": d["range"], "t_fall": d["t"], "h": float(h),
+               "h_eff": h_eff, "target_alt": self.target_alt,
                "vh": vh * 3.6, "kind": self.bomb_kind,
                "k": kk, "k_scale": self.k_scale,
                "t": None, "overshoot": False}
         if dist_m is not None:
-            rc = ballistics.release_countdown(dist_m, float(h), vy, vh, kk)
+            rc = ballistics.release_countdown(dist_m, h_eff, vy, vh, kk)
             out.update(t=rc["t"], overshoot=rc["overshoot"])
         return out
 
@@ -396,6 +404,8 @@ class BombsiteWindow:
                                 font=self._small, text=part)
             # 右侧：飞行状态
             st = f"H{rel['h']:.0f} {rel['vh']:.0f}km/h {rel['kind']}"
+            if rel.get("target_alt"):
+                st += f" -{rel['target_alt']:.0f}m"
             self.cv.create_text(self.w - pad, r2, anchor="e", fill=COLOR_IDLE,
                                 font=self._small, text=st)
         else:
