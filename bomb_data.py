@@ -24,6 +24,9 @@ BOMBS = [
     {"file": 'cn_gp_1500_2.blkx', "name": 'GP-1500', "nation": '中', "incendiary": False, "mass": 1447.0, "caliber": 0.63, "length": 2.768, "drag_cx": 0.134, "explosive": 658.0, "k": 1.443369e-05},
     {"file": 'cn_gp_3000_2.blkx', "name": 'GP-3000', "nation": '中', "incendiary": False, "mass": 2840.0, "caliber": 0.82, "length": 3.4, "drag_cx": 0.134, "explosive": 1350.0, "k": 1.245874e-05},
     {"file": 'cn_gp_250_2_incendiary.blkx', "name": 'GP-250 燃', "nation": '中', "incendiary": True, "mass": 135.0, "caliber": 0.325, "length": 1.5, "drag_cx": 0.07, "explosive": 60.0, "k": 2.150755e-05},
+    # 美制 Mk 84（2000 lb），中系 F-16A 等机型挂载
+    # 细长弹体（长约 3.85m、口径仅 0.457m），dragCx 很低，是这批里 k 最小的
+    {"file": 'us_2000lb_mk_84_ldgp.blkx', "name": 'MK84', "nation": '美', "incendiary": False, "mass": 893.6, "caliber": 0.457, "length": 3.848, "drag_cx": 0.0793, "explosive": 428.6, "k": 7.278172e-06},
 ]
 
 BY_NAME = {b["name"]: b for b in BOMBS}
