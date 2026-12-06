@@ -190,6 +190,7 @@ async function loadChoices(){
     });
   }catch(e){}
 }
+loadSwitches();
 loadChoices();
 </script></body></html>
 """
