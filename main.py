@@ -195,19 +195,24 @@ def main() -> int:
         threading.Thread(target=translator.warmup, daemon=True).start()
 
     bomb = None
-    if cfg.get("dropcalc", {}).get("enabled") and overlay is not None:
+    if cfg.get("bombsite", {}).get("enabled") and overlay is not None:
         try:
             import dropcalc
-            dc = cfg.get("dropcalc", {})
-            bomb = dropcalc.DropWindow(overlay.master, dc)
+            dc = cfg.get("bombsite", {})
+            bomb = dropcalc.BombsiteWindow(overlay.master, dc)
             line = dropcalc.CenterLine(overlay.master, dc, overlay._screen)
-            dt = dropcalc.DropTracker(dc, bomb.update)
+            dt = dropcalc.BombsiteTracker(dc, bomb.update)
             dt.start()
+            def _cycle() -> None:
+                i = dt.cycle()
+                print(f"[轰炸] 切换目标 {i}/{max(1, dt.count)}", flush=True)
+
+            overlay.on_cycle_target = _cycle
             _vis = bool(dc.get("visible", False))
-            print(f"[弹道] 已加载（{'显示' if _vis else '默认隐藏，可在手机页面开启'}，"
-                  f"弹种 {dt.bomb_kind}）", flush=True)
+            print(f"[轰炸] 已加载（{'显示' if _vis else '默认隐藏，可在手机页面开启'}，"
+                  f"弹种 {dt.bomb_kind}，Ctrl+F10 切换目标）", flush=True)
         except Exception as e:             # noqa: BLE001
-            print(f"[弹道] 启动失败：{e}")
+            print(f"[轰炸] 启动失败：{e}")
             bomb = None
 
     # 手机页面可控制的开关（需在 web 启动前注册）
@@ -220,7 +225,7 @@ def main() -> int:
                 dt.enabled.set()
             else:
                 dt.enabled.clear()
-            print(f"[弹道] {'显示' if on else '隐藏'}", flush=True)
+            print(f"[轰炸] {'显示' if on else '隐藏'}", flush=True)
         bomb_ctl = _bs_set
 
     # 最佳爬升速度
@@ -274,7 +279,7 @@ def main() -> int:
                                         poller, int(cfg.get("context", {}).get("max_msgs", 0))))
             url = web.start()
             if bomb is not None and bomb_ctl is not None:
-                web.register("dropcalc", "弹道计算 + 中心线",
+                web.register("dropcalc", "轰炸辅助 + 中心线",
                              lambda: bomb.visible, bomb_ctl)
                 try:
                     import ballistics as _bs
@@ -282,7 +287,7 @@ def main() -> int:
 
                     def _set_kind(v: str) -> None:
                         dt.set_kind(v)
-                        print(f"[弹道] 弹种 → {v}", flush=True)
+                        print(f"[轰炸] 弹种 → {v}", flush=True)
 
                     web.register_choice("bombkind", "投弹弹种", _kinds,
                                         lambda: dt.bomb_kind, _set_kind)

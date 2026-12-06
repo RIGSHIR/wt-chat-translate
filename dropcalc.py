@@ -1,14 +1,22 @@
 # -*- coding: utf-8 -*-
 """
-纯弹道解算：不做目标定位
+轰炸辅助：目标方位 + 弹道解算
 
-全真模式下看不见敌方机场/基地也照样能用——只回答两个问题：
-  「现在投弹，炸弹会落在机头前方多远？」「多久落地？」
-自己目视或用地图确认目标距离，对上就投。
+两部分相互独立，缺哪部分就只显示另一部分：
 
-输入全部来自本机接口：
-  /state   H, m（高度）、Vy, m/s（竖直速度）、TAS, km/h（空速）
-不谈目标坐标，也就不受全真模式隐藏敌方信息的影响。
+1) 目标方位（来自 /map_obj.json）
+   - point_of_interest / bombing_point 是点（x/y）
+   - airfield 是区域（sx/sy/ex/ey），取四角中点
+   - 按 color[] 过滤敌方（红多绿少）
+   - 算出相对机头的偏角 + 角度条 + 距离
+
+2) 弹道（来自 /state 的 H / Vy / TAS）
+   - 若此刻投放的水平射程（前置距离）与滞空时间
+   - 有目标时追加「到投放点还有几秒」
+
+目标选了哪个不做猜测：index 模式按地图目标顺序对应游戏的「轰炸任务目标 N」，
+也可切 nearest 取最近；Ctrl+F10 循环切换。全真下看不到敌人时，
+第 2 部分照样工作。
 """
 from __future__ import annotations
 
@@ -32,18 +40,31 @@ WS_EX_TRANSPARENT = 0x00000020
 WS_EX_NOACTIVATE = 0x08000000
 WS_EX_TOOLWINDOW = 0x00000080
 
-COLOR_OK = "#7FD3A0"
-COLOR_WARN = "#F0C860"
-COLOR_BAD = "#FF8A6B"
+COLOR_ALIGNED = "#7FD3A0"
+COLOR_NEAR = "#F0C860"
+COLOR_FAR = "#FF8A6B"
 COLOR_IDLE = "#8A8A8A"
 COLOR_HIT = "#9CFF9C"
 
 
-class DropTracker(threading.Thread):
-    """只读 /state，算投放后射程与滞空时间。"""
+def clock_text(ang: float) -> str:
+    """偏角（正=右）转钟面：12 点正前、3 点右 90、9 点左 90。半小时粒度。"""
+    h = (12.0 + ang / 30.0) % 12.0
+    if h < 0.25 or h > 11.75:
+        return "12 点"
+    h2 = round(h * 2) / 2.0
+    if h2 >= 12.0 or h2 < 0.5:
+        return "12 点"
+    hour = int(h2) or 12
+    half = (h2 - int(h2)) > 0.01
+    return f"{hour} 点{'半' if half else ''}"
+
+
+class BombsiteTracker(threading.Thread):
+    """读 map_obj 算目标方位；读 state 算弹道。"""
 
     def __init__(self, cfg: dict, on_update, on_log=print):
-        super().__init__(daemon=True, name="drop")
+        super().__init__(daemon=True, name="bombsite")
         self.cfg = cfg
         self.on_update = on_update
         self.on_log = on_log
@@ -52,46 +73,169 @@ class DropTracker(threading.Thread):
         if cfg.get("visible", False):
             self.enabled.set()
         self.interval = float(cfg.get("interval", 0.2))
-        self.bomb_kind = str(cfg.get("bomb_kind", "FAB-500"))
+        self.smooth = max(0, int(cfg.get("smoothing", 3)))
+        self._buf: list[tuple[float, float]] = []
+
+        self.types = list(cfg.get("target_types",
+                                  ["point_of_interest", "airfield", "bombing_point"]))
+        self.enemy_only = bool(cfg.get("enemy_only", True))
+        self.mode = str(cfg.get("target_mode", "index")).lower()
+        self.index = max(1, int(cfg.get("target_index", 1)))
+        self.count = 0
+        self.bomb_kind = ballistics.resolve(str(cfg.get("bomb_kind", "FAB-500")))
         self.min_speed = float(cfg.get("min_speed_kmh", 60))
+        self.scale = 65536.0
+        self._grid_ok = False
         self._sess = requests.Session()
         self._sess.trust_env = False
+
+    # ── 目标切换 ──
+    def cycle(self) -> int:
+        n = max(1, self.count)
+        self.index = self.index % n + 1
+        return self.index
 
     def set_kind(self, name: str) -> None:
         self.bomb_kind = ballistics.resolve(name)
 
-    def sample(self) -> dict | None:
+    # ── HTTP ──
+    def _get(self, path):
+        r = self._sess.get(BASE + path, timeout=2)
+        if r.status_code != 200:
+            raise RuntimeError(f"HTTP {r.status_code}")
+        return json.loads(r.content.decode("utf-8"))
+
+    def _sync_grid(self) -> None:
         try:
-            r = self._sess.get(BASE + "/state", timeout=2)
-            st = json.loads(r.content.decode("utf-8"))
+            mi = self._get("/map_info.json")
+            gs = mi.get("grid_size") or [65536.0, 65536.0]
+            self.scale = float(gs[0]) or 65536.0
+            self._grid_ok = True
         except Exception:                  # noqa: BLE001
-            return None
-        if not st.get("valid"):
+            pass
+
+    # ── 坐标与敌我 ──
+    def _center(self, o: dict):
+        """点对象用 x/y；区域对象（机场）用四角中点。"""
+        try:
+            if "x" in o and "y" in o:
+                return float(o["x"]), float(o["y"])
+            if all(k in o for k in ("sx", "sy", "ex", "ey")):
+                return ((float(o["sx"]) + float(o["ex"])) / 2.0,
+                        (float(o["sy"]) + float(o["ey"])) / 2.0)
+        except Exception:                  # noqa: BLE001
+            pass
+        return None
+
+    @staticmethod
+    def _is_enemy(o: dict) -> bool:
+        """color[] 判敌我：红多绿少=敌。自己黄(250,200,30)不算。"""
+        c = o.get("color[]")
+        if isinstance(c, list) and len(c) >= 3:
+            try:
+                r, g = float(c[0]), float(c[1])
+                return r > 180 and g < 120
+            except Exception:              # noqa: BLE001
+                pass
+        s = str(o.get("color") or "").lower()
+        return s in ("#fa0c00", "#ff0000")
+
+    # ── 弹道 ──
+    def _release(self, dist_m: float | None, st: dict) -> dict | None:
+        """前置距离 / 滞空时间；有目标距离时再算倒计时。"""
+        preset = ballistics.PRESETS.get(self.bomb_kind)
+        if not preset or not st.get("valid"):
             return None
         h = st.get("H, m")
         vy = st.get("Vy, m/s")
         tas = st.get("TAS, km/h")
-        ias = st.get("IAS, km/h")
         if h is None or vy is None or tas is None:
             return None
         tas_ms = float(tas) / 3.6
-        vy = float(vy)
         if tas_ms * 3.6 < self.min_speed:
-            return None                     # 滑行/起飞阶段不评估
-        vh = math.sqrt(max(0.0, tas_ms * tas_ms - vy * vy))
-        kind = ballistics.resolve(self.bomb_kind)
-        preset = ballistics.PRESETS.get(kind)
-        if not preset:
             return None
+        vy = float(vy)
+        vh = math.sqrt(max(0.0, tas_ms * tas_ms - vy * vy))
         d = ballistics.simulate(float(h), vy, vh, preset["k"])
-        vac_t, vac_r = ballistics.range_vacuum(float(h), vy, vh)
-        return {
-            "h": float(h), "vy": vy, "tas": float(tas), "ias": float(ias or 0),
-            "vh": vh * 3.6,
-            "range": d["range"], "t_fall": d["t"],
-            "vac_range": vac_r, "vac_t": vac_t,
-            "kind": kind, "k": preset["k"],
-        }
+        out = {"range": d["range"], "t_fall": d["t"], "h": float(h),
+               "vh": vh * 3.6, "kind": self.bomb_kind,
+               "t": None, "overshoot": False}
+        if dist_m is not None:
+            rc = ballistics.release_countdown(dist_m, float(h), vy, vh, preset["k"])
+            out.update(t=rc["t"], overshoot=rc["overshoot"])
+        return out
+
+    def sample(self) -> dict | None:
+        out: dict = {"target": None, "release": None}
+        # 1) 飞行状态 → 弹道
+        try:
+            st = self._get("/state")
+        except Exception:                  # noqa: BLE001
+            st = {}
+        if not self._grid_ok:
+            self._sync_grid()
+
+        # 2) 目标
+        try:
+            objs = self._get("/map_obj.json")
+        except Exception:                  # noqa: BLE001
+            objs = None
+        me = None
+        targets = []
+        if isinstance(objs, list) and objs:
+            for o in objs:
+                if o.get("icon") == "Player" or o.get("self") is True:
+                    me = o
+            for t in self.types:
+                for o in objs:
+                    if o.get("type") != t:
+                        continue
+                    if self.enemy_only and not self._is_enemy(o):
+                        continue
+                    c = self._center(o)
+                    if c is None:
+                        continue
+                    targets.append({"x": c[0], "y": c[1], "type": t})
+        self.count = len(targets)
+
+        if me is not None and targets:
+            px, py = float(me["x"]), float(me["y"])
+            dx = float(me.get("dx") or 0.0)
+            dy = float(me.get("dy") or -1.0)
+            if dx == 0.0 and dy == 0.0:
+                dy = -1.0
+            if self.mode == "nearest":
+                pick = min(targets, key=lambda t: math.hypot(t["x"] - px, t["y"] - py))
+                idx = None
+            else:
+                idx = min(self.index, len(targets)) - 1
+                pick = targets[idx]
+                idx += 1
+            vx, vy_ = pick["x"] - px, pick["y"] - py
+            dist = math.hypot(vx, vy_) * self.scale
+            dot = dx * vx + dy * vy_
+            cross = dx * vy_ - dy * vx
+            raw = math.degrees(math.atan2(cross, dot))
+            ang = raw
+            if self.smooth > 1:
+                self._buf.append((math.sin(math.radians(raw)),
+                                  math.cos(math.radians(raw))))
+                if len(self._buf) > self.smooth:
+                    self._buf.pop(0)
+                if len(self._buf) >= 2:
+                    s_ = sum(b[0] for b in self._buf)
+                    c_ = sum(b[1] for b in self._buf)
+                    if abs(s_) > 1e-9 or abs(c_) > 1e-9:
+                        ang = math.degrees(math.atan2(s_, c_))
+            out["target"] = {"angle": ang, "dist": dist, "name": pick["type"],
+                             "index": idx, "count": len(targets)}
+            out["release"] = self._release(dist, st)
+        else:
+            self._buf.clear()
+            out["release"] = self._release(None, st)
+        if out["target"] is None and out["release"] is None:
+            return None
+        return out
 
     def run(self) -> None:
         while not self.stop_evt.is_set():
@@ -101,7 +245,7 @@ class DropTracker(threading.Thread):
             try:
                 self.on_update(self.sample())
             except Exception as e:         # noqa: BLE001
-                self.on_log(f"[弹道] {e}")
+                self.on_log(f"[轰炸] {e}")
                 self.on_update(None)
             self.stop_evt.wait(self.interval)
 
@@ -109,18 +253,20 @@ class DropTracker(threading.Thread):
         self.stop_evt.set()
 
 
-class DropWindow:
-    """两行小条：前置距离 / 滞空时间 + 当前飞行状态。"""
+class BombsiteWindow:
+    """两行小条：目标方位/角度条 + 弹道数据。"""
 
     def __init__(self, master, cfg: dict):
         self.cfg = cfg
         self.scale = ov._dpi_scale()
-        self.w = int(cfg.get("width", 300) * self.scale)
-        self.h = int(cfg.get("height", 58) * self.scale)
+        self.tol = float(cfg.get("align_tolerance", 0.2))
+        self.bar_range = float(cfg.get("bar_range", 5.0))
+        self.w = int(cfg.get("width", 320) * self.scale)
+        self.h = int(cfg.get("height", 74) * self.scale)
         x = int(cfg.get("x", 9) * self.scale)
         y = int(cfg.get("y", 470) * self.scale)
         fp = int(cfg.get("font_px", 17) * self.scale)
-        sp = int(cfg.get("font_small", 12) * self.scale)
+        sp = int(cfg.get("font_small", 11) * self.scale)
 
         self.root = tk.Toplevel(master)
         self.root.overrideredirect(True)
@@ -129,7 +275,6 @@ class DropWindow:
         self._visible = bool(cfg.get("visible", False))
         self.root.attributes("-alpha", self._alpha if self._visible else 0.0)
         self.root.configure(bg="#010101")
-
         self.cv = tk.Canvas(self.root, width=self.w, height=self.h,
                             bg="#010101", highlightthickness=0, bd=0)
         self.cv.pack(fill="both", expand=True)
@@ -155,7 +300,6 @@ class DropWindow:
         user32.SetWindowLongW(wt.HWND(self.hwnd), GWL_EXSTYLE, ex)
         self._ex = ex
 
-    # ── 线程安全投递 ──
     def update(self, d: dict | None) -> None:
         with self._lock:
             self._pending = d
@@ -174,29 +318,84 @@ class DropWindow:
         self.cv.delete("all")
         s = self.scale
         pad = int(10 * s)
-        mid = self.h // 2
+        r1 = int(20 * s)          # 第一行基线
+        r2 = int(52 * s)          # 第二行基线
         self.cv.create_rectangle(0, 0, self.w, self.h, fill="#000000", outline="")
 
         if not d:
-            self.cv.create_text(pad, mid, anchor="w", fill=COLOR_IDLE,
-                                font=self._small, text="弹道：不在对局 / 速度过低")
+            self.cv.create_text(pad, self.h // 2, anchor="w", fill=COLOR_IDLE,
+                                font=self._small, text="轰炸辅助：不在对局 / 速度过低")
             return
 
-        rng = d["range"]
-        t = d["t_fall"]
-        # 前置距离（km 或 m）
-        rtxt = f"{rng / 1000:.2f} km" if rng >= 1000 else f"{rng:.0f} m"
-        # 按距离着色：越近越实用
-        col = COLOR_OK if rng >= 800 else COLOR_WARN
-        self.cv.create_text(pad, mid - int(7 * s), anchor="w", fill=col,
-                            font=self._font, text=f"前置 {rtxt}")
-        self.cv.create_text(self.w - pad, mid - int(7 * s), anchor="e",
-                            fill=COLOR_HIT, font=self._font,
-                            text=f"落地 {t:.1f}s")
-        # 第二行：当前状态，便于核对输入是否合理
-        sub = (f"H{d['h']:.0f}m · 地速{d['vh']:.0f} · {d['kind']}")
-        self.cv.create_text(pad, mid + int(16 * s), anchor="w",
-                            fill=COLOR_IDLE, font=self._small, text=sub)
+        tgt = d.get("target")
+        rel = d.get("release")
+
+        # ── 第一行：目标方位 ──
+        if tgt:
+            ang = tgt["angle"]
+            aa = abs(ang)
+            right = ang > 0
+            dist = tgt["dist"]
+            if aa <= self.tol:
+                col, arrow, txt = COLOR_ALIGNED, "▲", "已对准"
+            else:
+                col = COLOR_NEAR if aa <= self.bar_range else COLOR_FAR
+                arrow = "▶" if right else "◀"
+                txt = f"{aa:.2f}°" if aa < 10 else f"{aa:.1f}°"
+            self.cv.create_text(pad, r1, anchor="w", fill=col, font=self._font,
+                                text=f"{arrow} {txt}")
+            # 角度条
+            cx = self.w // 2
+            half = int(46 * s)
+            self.cv.create_line(cx - half, r1, cx + half, r1,
+                                fill="#3A3A3A", width=max(1, int(1 * s)))
+            for t in (-1, 1):
+                self.cv.create_line(cx + t * half, r1 - int(4 * s),
+                                    cx + t * half, r1 + int(4 * s),
+                                    fill="#3A3A3A", width=max(1, int(1 * s)))
+            self.cv.create_line(cx, r1 - int(8 * s), cx, r1 + int(8 * s),
+                                fill="#707070", width=max(1, int(2 * s)))
+            ratio = ang / self.bar_range
+            mx = cx + int(max(-1.0, min(1.0, ratio)) * half)
+            if abs(ratio) > 1.0:
+                t = int(5 * s)
+                dd = 1 if ratio > 0 else -1
+                self.cv.create_polygon(mx + dd * t, r1, mx - dd * t, r1 - t,
+                                       mx - dd * t, r1 + t, fill=col, outline="")
+            else:
+                rr = int(3.5 * s)
+                self.cv.create_oval(mx - rr, r1 - rr, mx + rr, r1 + rr,
+                                    fill=col, outline="")
+            dtxt = f"{dist / 1000:.1f} km" if dist >= 1000 else f"{dist:.0f} m"
+            self.cv.create_text(self.w - pad, r1, anchor="e", fill="#EDEDED",
+                                font=self._font, text=dtxt)
+        else:
+            self.cv.create_text(pad, r1, anchor="w", fill=COLOR_IDLE,
+                                font=self._font,
+                                text="无目标（全真下看不到敌人时正常）")
+
+        # ── 第二行：弹道 ──
+        if rel:
+            rng = rel["range"]
+            part = f"前置 {rng / 1000:.2f}km / {rel['t_fall']:.0f}s"
+            if rel.get("t") is not None:
+                tt = rel["t"]
+                if rel.get("overshoot"):
+                    part += " · 已过头"
+                elif tt <= 0.5:
+                    part += " · 投放！"
+                else:
+                    part += f" · 投弹 {tt:.1f}s"
+            col = COLOR_HIT if "投放！" in part else COLOR_IDLE
+            self.cv.create_text(pad, r2, anchor="w", fill=col,
+                                font=self._small, text=part)
+            # 右侧：飞行状态
+            st = f"H{rel['h']:.0f} {rel['vh']:.0f}km/h {rel['kind']}"
+            self.cv.create_text(self.w - pad, r2, anchor="e", fill=COLOR_IDLE,
+                                font=self._small, text=st)
+        else:
+            self.cv.create_text(pad, r2, anchor="w", fill=COLOR_IDLE,
+                                font=self._small, text="弹道：等待有效高度/速度")
 
     # ── 显隐 ──
     @property
@@ -225,10 +424,7 @@ class DropWindow:
 
 
 class CenterLine:
-    """贯穿屏幕中心的淡绿色竖线：保持航向/对正的视觉基准。
-
-    与轰炸点指示器同步显隐（同一开关），3px 宽、全屏高、鼠标穿透。
-    """
+    """贯穿屏幕中心的淡绿色竖线，与指示器同开关。"""
 
     def __init__(self, master, cfg: dict, screen: tuple[int, int, int]):
         self.cfg = cfg
@@ -243,8 +439,7 @@ class CenterLine:
         self.root.overrideredirect(True)
         self.root.attributes("-topmost", True)
         self.root.configure(bg=self.color)
-        # 先设 alpha（tkinter 会重写一次窗口样式），再补 TRANSPARENT，
-        # 否则设完样式再改 alpha 会把 TRANSPARENT 清掉，导致鼠标点到竖线。
+        # 先设 alpha（tkinter 会重写窗口样式），再补 TRANSPARENT
         self.root.attributes("-alpha", self.alpha if self._visible else 0.0)
         x = self.sx + (self.sw - self.wpx) // 2
         self.root.geometry(f"{self.wpx}x{self.sh}+{x}+0")
@@ -254,7 +449,6 @@ class CenterLine:
         self._apply()
 
     def _click_through(self) -> None:
-        """给顶层和所有子窗口都加 TRANSPARENT，确保鼠标完全穿透。"""
         for h in (self.hwnd, self.root.winfo_id()):
             try:
                 ex = user32.GetWindowLongW(wt.HWND(h), GWL_EXSTYLE)
@@ -270,7 +464,6 @@ class CenterLine:
             self.root.attributes("-alpha", self.alpha if self._visible else 0.0)
         except Exception:                  # noqa: BLE001
             pass
-        # tkinter 改 alpha 后可能重置样式，这里立即补回
         self._click_through()
 
     def set_visible(self, on: bool) -> None:

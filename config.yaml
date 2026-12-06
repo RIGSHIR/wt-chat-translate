@@ -85,23 +85,35 @@ dispatch:
   public_base: ""     # 手机访问的云端地址，如 https://example.com/wt
   interval: 30        # 心跳间隔（秒），刷新在线状态
 
-# 弹道解算（不做目标定位）：自己对准目标，它告诉你投弹后炸弹落多远、多久落地
-dropcalc:
+# 轰炸辅助：目标方位 + 弹道解算
+bombsite:
   enabled: true
   visible: false         # 首次安装默认不显示；手机页面开关或改 true
   interval: 0.2          # 采样间隔（秒）
-  min_speed_kmh: 60      # 低于此速度（滑行/起飞）不计算
+  min_speed_kmh: 60      # 低于此速度（滑行/起飞）不算弹道
+  smoothing: 3           # 偏角平滑窗口（次）；0/1 = 不平滑
   bomb_kind: "FAB-500"   # 弹种，见 bomb_data.py 的 14 种；手机页面可切换
-  width: 300             # 逻辑像素
-  height: 58
+
+  # 目标识别
+  target_types: ["point_of_interest", "airfield", "bombing_point"]
+                         # 按顺序优先。airfield 是区域（四角坐标），程序取中点
+  enemy_only: true       # 只选敌方（红）：友方机场/蓝色点会被过滤
+  target_mode: "index"   # index = 按顺序对应游戏「轰炸任务目标 N」
+                         # nearest = 取最近（实测会指错目标，不推荐）
+  target_index: 1        # index 模式默认第几个（1-based）；Ctrl+F10 循环切换
+  align_tolerance: 0.2   # 偏角小于多少度算「已对准」
+  bar_range: 5           # 角度横条半量程（±5°）
+
+  # 外观
+  width: 320
+  height: 74
   x: 9
   y: 470
   font_px: 17
-  font_small: 12
+  font_small: 11
   alpha: 0.9
   click_through: true
-  # 中心竖线（同开关）
-  line_width: 2
+  line_width: 2          # 中心竖线
   line_color: "#7FD3A0"
   line_alpha: 0.45
 
