@@ -83,6 +83,9 @@ class BombsiteTracker(threading.Thread):
         self.index = max(1, int(cfg.get("target_index", 1)))
         self.count = 0
         self.bomb_kind = ballistics.resolve(str(cfg.get("bomb_kind", "FAB-500")))
+        # 阻力校准系数：拆包 dragCx 直接算出的 k 偏乐观（终端速度 800-1200 m/s，
+        # 真实炸弹 250-350），实测校准后需要放大。1.0 = 不做修正。
+        self.k_scale = float(cfg.get("k_scale", 1.0))
         self.min_speed = float(cfg.get("min_speed_kmh", 60))
         self.scale = 65536.0
         self._grid_ok = False
@@ -156,12 +159,14 @@ class BombsiteTracker(threading.Thread):
             return None
         vy = float(vy)
         vh = math.sqrt(max(0.0, tas_ms * tas_ms - vy * vy))
-        d = ballistics.simulate(float(h), vy, vh, preset["k"])
+        kk = preset["k"] * self.k_scale
+        d = ballistics.simulate(float(h), vy, vh, kk)
         out = {"range": d["range"], "t_fall": d["t"], "h": float(h),
                "vh": vh * 3.6, "kind": self.bomb_kind,
+               "k": kk, "k_scale": self.k_scale,
                "t": None, "overshoot": False}
         if dist_m is not None:
-            rc = ballistics.release_countdown(dist_m, float(h), vy, vh, preset["k"])
+            rc = ballistics.release_countdown(dist_m, float(h), vy, vh, kk)
             out.update(t=rc["t"], overshoot=rc["overshoot"])
         return out
 

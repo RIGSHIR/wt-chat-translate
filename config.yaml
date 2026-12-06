@@ -92,7 +92,10 @@ bombsite:
   interval: 0.2          # 采样间隔（秒）
   min_speed_kmh: 60      # 低于此速度（滑行/起飞）不算弹道
   smoothing: 3           # 偏角平滑窗口（次）；0/1 = 不平滑
-  bomb_kind: "FAB-500"   # 弹种，见 bomb_data.py 的 14 种；手机页面可切换
+  bomb_kind: "FAB-500"   # 弹种，见 bomb_data.py 的 15 种；手机页面可切换
+  k_scale: 1.0           # 阻力校准系数。拆包 dragCx 直接算出的 k 偏乐观
+                         # （终端速度 800-1200 m/s，真实炸弹 250-350），
+                         # 实测滞空偏短时按比例调大；见技术记录「阻力校准」
 
   # 目标识别
   target_types: ["point_of_interest", "airfield", "bombing_point"]
