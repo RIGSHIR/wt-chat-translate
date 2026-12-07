@@ -217,12 +217,25 @@ class BombsiteTracker(threading.Thread):
             dy = float(me.get("dy") or -1.0)
             if dx == 0.0 and dy == 0.0:
                 dy = -1.0
-            if self.mode == "nearest":
-                pick = min(targets, key=lambda t: math.hypot(t["x"] - px, t["y"] - py))
+            # 选择优先级：
+            #   1) 有 point_of_interest 就只用它（游戏标出的轰炸兴趣点就是任务点）
+            #   2) 否则从其余类型里按 mode 选：nearest 取最近 / index 按顺序
+            pois = [t for t in targets if t["type"] == "point_of_interest"]
+            if pois:
+                pool = pois
+                how = "poi"
+            else:
+                pool = targets
+                how = self.mode
+            # 兴趣点优先，且取最近的那个；
+            # 没有兴趣点时退到轰炸点，同样取最近。
+            # target_mode=index 时才按编号选（给游戏内「目标 N」对应用）。
+            if how == "poi" or self.mode != "index":
+                pick = min(pool, key=lambda t: math.hypot(t["x"] - px, t["y"] - py))
                 idx = None
             else:
-                idx = min(self.index, len(targets)) - 1
-                pick = targets[idx]
+                idx = min(self.index, len(pool)) - 1
+                pick = pool[idx]
                 idx += 1
             vx, vy_ = pick["x"] - px, pick["y"] - py
             dist = math.hypot(vx, vy_) * self.scale
@@ -241,7 +254,8 @@ class BombsiteTracker(threading.Thread):
                     if abs(s_) > 1e-9 or abs(c_) > 1e-9:
                         ang = math.degrees(math.atan2(s_, c_))
             out["target"] = {"angle": ang, "dist": dist, "name": pick["type"],
-                             "index": idx, "count": len(targets)}
+                             "index": idx, "count": len(pool),
+                             "source": how}
             out["release"] = self._release(dist, st)
         else:
             self._buf.clear()

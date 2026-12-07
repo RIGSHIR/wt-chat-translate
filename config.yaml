@@ -102,11 +102,13 @@ bombsite:
 
   # 目标识别
   target_types: ["point_of_interest", "airfield", "bombing_point"]
-                         # 按顺序优先。airfield 是区域（四角坐标），程序取中点
+                         # 候选类型。airfield 是区域（四角坐标），程序取中点
   enemy_only: true       # 只选敌方（红）：友方机场/蓝色点会被过滤
-  target_mode: "index"   # index = 按顺序对应游戏「轰炸任务目标 N」
-                         # nearest = 取最近（实测会指错目标，不推荐）
-  target_index: 1        # index 模式默认第几个（1-based）；Ctrl+F10 循环切换
+  target_mode: "nearest" # 选点策略：
+                         #   nearest = 取最近（默认，推荐）
+                         #   index   = 按地图顺序对应游戏「轰炸任务目标 N」
+                         # 有 point_of_interest 时无论哪种都只用它
+  target_index: 1        # 仅 target_mode=index 时生效；Ctrl+F10 循环切换
   align_tolerance: 0.2   # 偏角小于多少度算「已对准」
   bar_range: 5           # 角度横条半量程（±5°）
 

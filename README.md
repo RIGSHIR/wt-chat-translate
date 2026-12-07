@@ -312,10 +312,18 @@ New-NetFirewallRule -DisplayName "wt-chat-translate-8765" `
 
 | 键 | 默认 | 说明 |
 |---|---|---|
-| `target_types` | `["point_of_interest","airfield","bombing_point"]` | 按顺序优先 |
+| `target_types` | `["point_of_interest","airfield","bombing_point"]` | 候选类型 |
 | `enemy_only` | true | 只选敌方目标 |
-| `target_mode` | `index` | `index` 对应游戏「轰炸任务目标 N」；`nearest` 取最近 |
-| `target_index` | 1 | index 模式第几个；`Ctrl+F10` 循环切换 |
+| `target_mode` | `nearest` | `nearest` 取最近；`index` 按顺序对应游戏「轰炸任务目标 N」|
+| `target_index` | 1 | 仅 index 模式生效；`Ctrl+F10` 循环切换 |
+
+**目标选择优先级**：
+
+1. 有 `point_of_interest`（游戏标出的轰炸兴趣点）→ **只用它**，取最近的一个；
+2. 没有兴趣点 → 从 `bombing_point` / `airfield` 里取最近；
+3. 都没有 → 第一行显示「无目标」，弹道照常工作。
+
+兴趣点的数量可能为 0 或多个，所以每一帧都重新判断。
 | `align_tolerance` | 0.2 | 偏角小于此值算「已对准」|
 | `bar_range` | 5 | 角度条半量程（±5°）|
 | `bomb_kind` | `FAB-500` | 弹种（`bomb_data.py` 15 种，手机切换）|
