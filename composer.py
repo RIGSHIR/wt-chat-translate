@@ -180,6 +180,7 @@ class Composer:
         self.on_status = on_status
         self.scale = scale
         self.context_provider = context_provider   # 返回当前对局上下文文本
+        self.lang = str(cfg.get("lang", "")) or None   # 目标语言，空=用配置默认
         self.busy = False
 
         self.top = tk.Toplevel(master)
@@ -264,7 +265,7 @@ class Composer:
                     ctx = self.context_provider()
                 except Exception:              # noqa: BLE001
                     pass
-            en = self.tr.to_english(zh, context=ctx)
+            en = self.tr.to_english(zh, context=ctx, lang=self.lang)
             if not en:
                 self._report("翻译失败，未发送", ok=False)
                 return

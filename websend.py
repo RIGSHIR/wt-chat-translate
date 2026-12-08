@@ -313,6 +313,7 @@ class WebSender:
         self.cfg = cfg
         self.on_log = on_log
         self.context_provider = context_provider   # 返回当前对局上下文文本
+        self.lang = str(cfg.get("lang", "")) or None
         self.controls: dict[str, tuple] = {}
         self.choices: dict[str, tuple] = {}
         self.srv: _Server | None = None
@@ -333,7 +334,7 @@ class WebSender:
                 except Exception:              # noqa: BLE001
                     pass
             try:
-                en = self.tr.to_english(zh, context=ctx)
+                en = self.tr.to_english(zh, context=ctx, lang=self.lang)
             except Exception as e:           # noqa: BLE001
                 return False, "", f"翻译失败：{e}"
             if not en:

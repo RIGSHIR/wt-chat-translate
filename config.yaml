@@ -25,9 +25,11 @@ llm:
     model: ""
     api_key_env: ""
 
-  # 中译英单独走 FLASH 通道：不赶时间，但要求少思考、少花钱
+  # 中译外单独走 FLASH 通道：不赶时间，但要求少思考、少花钱
   zh2en:
     enabled: true
+    lang: "en"          # 中译外的目标语言：en/ru/ja/de/es（见 langs.py）
+                        # 手机页面可切换；切换后立即生效
     base_url: "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
     model: "deepseek-v4.1-flash-1017"
     api_key: ""

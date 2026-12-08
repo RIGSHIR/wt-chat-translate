@@ -136,28 +136,10 @@ def _parse_numbered(out: str, n: int) -> list[str] | None:
     return None
 
 
-ZH2EN_PROMPT = (
-    "你在玩《战争雷霆》，需要把一句话意思用英文发到游戏聊天里。\n"
-    "输入可能附带[上下文]（当前战术态势与本局全部聊天），仅用于理解语境、\n"
-    "让译文贴合实际战况（如代词指代、点位、敌我关系）；只翻译[原文]那句，\n"
-    "不要把上下文内容译出来。\n"
-    "要求：\n"
-    "- 地道、口语、简短，像欧美玩家随手打的，不要书面语\n"
-    "- 不保留中文，全部用英文\n"
-    "- 玩家 ID、载具名照抄\n"
-    "- 语气克制友好：译文不得带有攻击性、嘲讽或侮辱，不要自行添加脏话；\n"
-    "  抱怨或批评就事论事，对事不对人（如「这队友坑」译成对局面的吐槽，不骂人）；\n"
-    "  原文若只是阴阳怪气或轻度嘲讽而无脏话，也要缓和成中性表达，只保留事实部分；\n"
-    "  禁止反讽（如 wow such a pro）和人身比喻（如 you play like a bot）\n"
-    "- 例外：若中文原文本身已含脏话或明确辱骂，则忠实保留其语气与强度，不要软化\n"
-    "- 只输出这句话本身，不要解释、不要引号、不要前缀\n"
-    "转换示例（无脏话 → 去攻击性）：\n"
-    "「你打得跟人机一样」→ that was a rough round\n"
-    "「哟大佬真厉害，一局送十个」→ ten deaths in one match is a lot\n"
-    "「就这水平也来开喷气？」→ jets take a lot of practice\n"
-    "转换示例（含脏话 → 保留）：\n"
-    "「傻逼队友」→ fucking teammates\n"
-)
+from langs import LANGS as _LANGS, build_prompt as _build_prompt   # noqa: E402
+
+# 默认语言（英文）；to_english 支持传 lang 覆盖
+ZH2EN_PROMPT = _build_prompt("en")
 
 
 class Translator:
@@ -320,20 +302,24 @@ class Translator:
         except Exception:                                # noqa: BLE001
             pass
 
-    def to_english(self, text: str, context: str | None = None) -> str | None:
-        """中文 → 英文，用于替玩家发送。失败返回 None。
+    def to_english(self, text: str, context: str | None = None,
+                   lang: str | None = None) -> str | None:
+        """中文 → 目标语言，用于替玩家发送。失败返回 None。
 
         context：当前对局的战术态势与本局全部聊天，帮助译文贴合实际战况。
+        lang：目标语言标签（en/ru/ja/de/es），None 用配置里的 llm.zh2en.lang。
         优先用 llm.zh2en 单独的通道（FLASH + 关思考），失败再回落到主通道。
         """
         text = text.strip()
         if not text:
             return None
+        lang = lang or (self.cfg.get("zh2en") or {}).get("lang") or "en"
+        system = _build_prompt(lang)
         user = f"[上下文]\n{context}\n[原文]\n{text}" if context else text
         errors = []
         for prov in self._zh2en_providers():
             try:
-                out = self._post(prov, user, 1, system=ZH2EN_PROMPT)
+                out = self._post(prov, user, 1, system=system)
             except Exception as e:                       # noqa: BLE001
                 errors.append(str(e))
                 continue

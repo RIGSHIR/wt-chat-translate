@@ -142,6 +142,8 @@ def main() -> int:
         print("[警告] 未找到 API 密钥，将原文直显。"
               "设置环境变量 WT_LLM_KEY 或在 config.yaml 里填 api_key。")
 
+    comp = None          # Ctrl+F9 输入框（可能未启用）
+
     poller = core.Poller(cfg, in_q, HERE / "state.json")
 
     # ── 输出端 ──
@@ -304,6 +306,29 @@ def main() -> int:
             if climb_win is not None and climb_ctl is not None:
                 web.register("climb", "最佳爬升速度",
                              lambda: climb_win.visible, climb_ctl)
+
+            # 中译外的目标语言
+            try:
+                from langs import LANGS
+                _lang_names = [f"{k}:{v['name']}" for k, v in LANGS.items()]
+                _cur_lang = str(cfg.get("llm", {}).get("zh2en", {}).get("lang") or "en")
+
+                def _set_lang(v: str) -> None:
+                    code = v.split(":", 1)[0]
+                    translator.cfg.setdefault("zh2en", {})["lang"] = code
+                    if web is not None:
+                        web.lang = code
+                    if comp is not None:
+                        comp.lang = code
+                    print(f"[语言] 中译外 → {LANGS[code]['name']}", flush=True)
+
+                _label_of = lambda: next(
+                    (x for x in _lang_names if x.startswith(_cur_lang + ":")),
+                    _lang_names[0])
+                web.register_choice("lang", "中译外目标语言", _lang_names,
+                                    _label_of, _set_lang)
+            except Exception as e:         # noqa: BLE001
+                print(f"[语言] 选择器注册失败：{e}")
             print(f"[手机] 浏览器打开 {url}")
             if web.auth:
                 print(f"[手机] PIN = {web.token}（首次访问需要填）")
