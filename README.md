@@ -232,9 +232,9 @@ New-NetFirewallRule -DisplayName "wt-chat-translate-8765" `
 | `model` | `deepseek-v4.1-flash-1017` | FLASH 档，便宜 |
 | `enable_thinking` | `false` | **关掉思维链**，实测 0.65s vs 3.10s |
 | `reasoning_effort` | 空 | 想要「低强度而非关闭」就填 `"low"` |
-| `lang` | `"en"` | 目标语言：`en` / `ru` / `ja` / `de` / `es` |
+| `lang` | `"en"` | 目标语言：`en` / `ru` / `ja` / `ko` / `de` / `es` |
 
-中译外支持 5 种目标语言，提示词按语言自动拼装（`langs.py`），
+中译外支持 6 种目标语言，提示词按语言自动拼装（`langs.py`），
 结构共用、只换语言相关部分：
 
 | 代码 | 语言 | 示例（"这波打得漂亮"）|
@@ -242,10 +242,12 @@ New-NetFirewallRule -DisplayName "wt-chat-translate-8765" `
 | `en` | 英语 | nice play |
 | `ru` | 俄语 | красиво сыграли |
 | `ja` | 日语 | いい立ち回りだった |
+| `ko` | 韩语 | 이번 판 잘했네 |
 | `de` | 德语 | stark gespielt |
 | `es` | 西班牙语 | buena jugada |
 
-手机页面有「中译外目标语言」选择器，切换立即生效。
+手机页面在输入框下方有一排语言按钮（英语/俄语/日语/韩语/德语/西班牙语），
+点一下立即生效，选择存在浏览器 localStorage 里。
 
 去攻击性的规则对所有语言一致：无脏话的嘲讽/阴阳怪气一律缓和，
 原文自带脏话则忠实保留（各语言的示例都写在 `langs.py` 里）。

@@ -31,10 +31,10 @@ textarea{width:100%;height:110px;padding:12px;font-size:18px;line-height:1.4;
   background:#1a1a1a;color:#fff;border:1px solid #333;border-radius:10px;
   resize:none;outline:none;font-family:inherit}
 textarea:focus{border-color:#4a7}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.chip{padding:8px 12px;font-size:14px;background:#1e1e1e;border:1px solid #333;
-  border-radius:20px;color:#bbb}
-.chip:active{background:#2a2a2a}
+.langbar{display:flex;gap:6px;margin:10px 0}
+.langbtn{flex:1;padding:9px 2px;font-size:13px;text-align:center;
+  background:#1a1a1a;border:1px solid #2f2f2f;border-radius:9px;color:#999}
+.langbtn.on{background:#24463a;border-color:#7fd3a0;color:#d6f5e4;font-weight:600}
 button{width:100%;padding:16px;font-size:18px;font-weight:600;color:#0b0b0b;
   background:#7fd3a0;border:0;border-radius:10px}
 button:disabled{background:#3a3a3a;color:#777}
@@ -67,14 +67,13 @@ button:disabled{background:#3a3a3a;color:#777}
   <input id="pin" placeholder="输入 PIN（电脑端日志里有）" inputmode="numeric">
 </div>
 <textarea id="txt" placeholder="输入中文，回车发送……"></textarea>
-<div class="chips" id="chips"></div>
+<div class="langbar" id="langbar"></div>
 <button id="send">发送</button>
 <div class="status" id="st"></div>
 <div class="switches" id="switches"></div>
 <div class="switches" id="choices"></div>
 <div class="log" id="log"></div>
 <script>
-const CHIPS=["掩护我","我来了","小心后面","干得好","别挡道","收到","先占点","我被打坏了","需要支援","谢谢"];
 const st=document.getElementById('st'), log=document.getElementById('log');
 const txt=document.getElementById('txt'), btn=document.getElementById('send');
 const pinBox=document.getElementById('pinBox'), pin=document.getElementById('pin');
@@ -84,13 +83,41 @@ let token=localStorage.getItem('wtkey')||'';
 if(__AUTH__===1&&!token) pinBox.style.display='block';
 pin.addEventListener('input',()=>{token=pin.value.trim();localStorage.setItem('wtkey',token);});
 
-const chips=document.getElementById('chips');
-CHIPS.forEach(t=>{
-  const d=document.createElement('div');
-  d.className='chip'; d.textContent=t;
-  d.onclick=()=>{txt.value=t;txt.focus();};
-  chips.appendChild(d);
-});
+const langBar=document.getElementById('langbar');
+const LANG_LABEL={en:"英语",ru:"俄语",ja:"日语",ko:"韩语",de:"德语",es:"西班牙语"};
+let curLang=localStorage.getItem('wtlang')||"";
+async function loadLang(){
+  try{
+    const r=await fetch('/ctl?t='+Date.now(),{cache:'no-store'});
+    const j=await r.json();
+    const c=(j.choices||[]).find(x=>x.name==='lang');
+    if(!c) return;
+    if(!curLang) curLang=c.value.split(':')[0];
+    langBar.innerHTML='';
+    (c.options||[]).forEach(opt=>{
+      const code=opt.split(':')[0];
+      const b=document.createElement('div');
+      b.className='langbtn'+(code===curLang?' on':'');
+      b.textContent=LANG_LABEL[code]||code;
+      b.onclick=async()=>{
+        try{
+          const rr=await fetch('/ctl',{method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({name:'lang',value:opt,token:token})});
+          const jj=await rr.json();
+          if(jj.ok){
+            curLang=code; localStorage.setItem('wtlang',code);
+            [...langBar.children].forEach(x=>x.classList.remove('on'));
+            b.classList.add('on');
+            st.textContent='目标语言：'+(LANG_LABEL[code]||code);
+            st.style.color='#7fd3a0';
+          }else{ st.textContent='切换失败：'+jj.msg; st.style.color='#ff8a6b'; }
+        }catch(e){ st.textContent='网络错误'; st.style.color='#ff8a6b'; }
+      };
+      langBar.appendChild(b);
+    });
+  }catch(e){}
+}
 
 function addLog(zh,en,ok){
   const d=document.createElement('div');
@@ -156,7 +183,7 @@ async function loadChoices(){
   try{
     const r=await fetch('/ctl?t='+Date.now(),{cache:'no-store'});
     const j=await r.json();
-    const picks=j.choices||[];
+    const picks=(j.choices||[]).filter(c=>c.name!=='lang');
     chBox.innerHTML='';
     picks.forEach(c=>{
       const wrap=document.createElement('div');
@@ -192,6 +219,7 @@ async function loadChoices(){
 }
 loadSwitches();
 loadChoices();
+loadLang();
 </script></body></html>
 """
 
