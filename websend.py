@@ -7,7 +7,9 @@
 """
 from __future__ import annotations
 
+import ctypes
 import json
+import os
 import random
 import socket
 import threading
@@ -225,6 +227,7 @@ loadLang();
 
 
 def lan_ip() -> str:
+    """默认路由所在接口的地址（连不上外网时退化为 127.0.0.1）。"""
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
         s.connect(("8.8.8.8", 80))
@@ -233,6 +236,121 @@ def lan_ip() -> str:
         return "127.0.0.1"
     finally:
         s.close()
+
+
+# ── 本机全部可用 IPv4（手机可能接在其中任意一个网段上）──
+_UP = 1                                    # IF_OPER_STATUS.IfOperStatusUp
+_SKIP_NAME = ("vmware", "virtualbox", "hyper-v", "loopback", "bluetooth",
+              "vethernet", "tap-", "wintun", "zerotier", "tailscale")
+
+
+class _SockAddr(ctypes.Structure):
+    _fields_ = [("lpSockaddr", ctypes.POINTER(ctypes.c_byte)),
+                ("iSockaddrLength", ctypes.c_int)]
+
+
+class _Unicast(ctypes.Structure):
+    pass
+
+
+_Unicast._fields_ = [
+    ("Length", ctypes.c_ulong), ("Flags", ctypes.c_ulong),
+    ("Next", ctypes.POINTER(_Unicast)), ("Address", _SockAddr),
+    ("PrefixOrigin", ctypes.c_int), ("SuffixOrigin", ctypes.c_int),
+    ("DadState", ctypes.c_int), ("ValidLifetime", ctypes.c_ulong),
+    ("PreferredLifetime", ctypes.c_ulong), ("LeaseLifetime", ctypes.c_ulong),
+    ("OnLinkPrefixLength", ctypes.c_ubyte),
+]
+
+
+class _Head(ctypes.Structure):
+    _fields_ = [("Length", ctypes.c_ulong), ("IfIndex", ctypes.c_ulong)]
+
+
+class _HeadU(ctypes.Union):
+    _fields_ = [("Alignment", ctypes.c_ulonglong), ("s", _Head)]
+
+
+class _Adapter(ctypes.Structure):
+    pass
+
+
+_Adapter._fields_ = [
+    ("Head", _HeadU), ("Next", ctypes.POINTER(_Adapter)),
+    ("AdapterName", ctypes.c_char_p),
+    ("FirstUnicastAddress", ctypes.POINTER(_Unicast)),
+    ("FirstAnycastAddress", ctypes.c_void_p),
+    ("FirstMulticastAddress", ctypes.c_void_p),
+    ("FirstDnsServerAddress", ctypes.c_void_p),
+    ("DnsSuffix", ctypes.c_wchar_p), ("Description", ctypes.c_wchar_p),
+    ("FriendlyName", ctypes.c_wchar_p),
+    ("PhysicalAddress", ctypes.c_ubyte * 8),
+    ("PhysicalAddressLength", ctypes.c_ulong), ("Flags", ctypes.c_ulong),
+    ("Mtu", ctypes.c_ulong), ("IfType", ctypes.c_ulong),
+    ("OperStatus", ctypes.c_int),
+]
+
+
+def _adapters() -> list[tuple[str, str]]:
+    """[(网卡名, IPv4)]，只取已启用且是 IPv4 的单播地址。"""
+    if os.name != "nt":
+        return []
+    iphlpapi = ctypes.WinDLL("iphlpapi.dll")
+    flags = 0x02 | 0x04 | 0x08               # 跳过 anycast / multicast / dns
+    size = ctypes.c_ulong(16 * 1024)
+    buf = ctypes.create_string_buffer(size.value)
+    for _ in range(4):
+        rc = iphlpapi.GetAdaptersAddresses(
+            ctypes.c_ulong(socket.AF_INET), ctypes.c_ulong(flags), None,
+            ctypes.cast(buf, ctypes.POINTER(_Adapter)), ctypes.byref(size))
+        if rc == 0:
+            break
+        if rc != 111:                        # ERROR_BUFFER_OVERFLOW
+            return []
+        buf = ctypes.create_string_buffer(size.value)
+    else:
+        return []
+    out: list[tuple[str, str]] = []
+    node = ctypes.cast(buf, ctypes.POINTER(_Adapter))
+    while node:
+        a = node.contents
+        if a.OperStatus == _UP and a.IfType != 24:      # 24 = loopback
+            name = a.FriendlyName or ""
+            u = a.FirstUnicastAddress
+            while u:
+                sa = u.contents.Address
+                if sa.iSockaddrLength >= 8 and sa.lpSockaddr:
+                    raw = ctypes.string_at(sa.lpSockaddr, 8)
+                    if raw[0] == 2:                        # AF_INET
+                        out.append((name, ".".join(str(b) for b in raw[4:8])))
+                u = u.contents.Next
+        node = a.Next
+    return out
+
+
+def lan_ips() -> list[str]:
+    """本机所有可能被手机访问到的 IPv4，默认路由所在接口排第一。
+
+    有了多网卡（家里以太网 + 手机热点）时，只报一个地址必然会报错，
+    所以把候选全部交给调用方，由手机逐個探测哪个真的通。
+    """
+    primary = lan_ip()
+    cand: list[str] = []
+    for name, ip in _adapters():
+        if ip.startswith(("127.", "169.254.")):
+            continue
+        if any(k in name.lower() for k in _SKIP_NAME):
+            continue
+        if ip not in cand:
+            cand.append(ip)
+    if primary.startswith(("127.", "169.254.")):
+        primary = ""
+    if primary and primary not in cand:
+        cand.insert(0, primary)
+    elif primary in cand:
+        cand.remove(primary)
+        cand.insert(0, primary)
+    return cand or ([primary] if primary else [])
 
 
 class _Server(ThreadingHTTPServer):
@@ -407,6 +525,11 @@ class WebSender:
         self.thread.start()
         self.public_url = f"http://{lan_ip()}:{port}/"
         return self.public_url
+
+    def current_urls(self) -> list[str]:
+        """每次调用重新枚举网卡——换网络（切到手机热点）后地址会变。"""
+        port = int(self.cfg.get("port", 8765))
+        return [f"http://{ip}:{port}/" for ip in lan_ips()]
 
     # ── 电脑端开关注册 ──
     def register(self, name: str, label: str, getter, setter) -> None:

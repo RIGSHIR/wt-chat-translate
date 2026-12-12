@@ -32,8 +32,19 @@ class Dispatcher(threading.Thread):
         self.on_log = on_log
         self.stop_evt = threading.Event()
         self.interval = float(cfg.get("interval", 30))
-        self.last_url = None
+        self.last_urls: list[str] = []
         self.ok = False
+
+    # ── 取地址（允许字符串或列表；每次调用都会重新枚举网卡）──
+    def _provider_urls(self) -> list[str]:
+        try:
+            u = self.url_provider()
+        except Exception as e:                # noqa: BLE001
+            self.on_log(f"[分发] 取地址失败: {e}")
+            return []
+        if isinstance(u, str):
+            return [u] if u else []
+        return [x for x in (u or []) if x]
 
     # ── 上传 ──
     def _scp(self, local: Path, remote_name: str) -> bool:
@@ -62,10 +73,10 @@ class Dispatcher(threading.Thread):
             return False
 
     def _publish_once(self) -> bool:
-        url = self.url_provider()
-        if not url:
+        urls = self._provider_urls()
+        if not urls:
             return False
-        payload = {"url": url, "ts": int(time.time())}
+        payload = {"url": urls[0], "urls": urls, "ts": int(time.time())}
         tmp = HERE / "_dispatch_url.json"
         tmp.write_text(json.dumps(payload, ensure_ascii=False), "utf-8")
         ok = self._scp(tmp, "url.json")
@@ -77,26 +88,23 @@ class Dispatcher(threading.Thread):
             tmp.unlink()
         except Exception:                     # noqa: BLE001
             pass
-        if ok and url != self.last_url:
-            self.on_log(f"[分发] 地址已更新: {url}")
-        self.last_url = url
+        if ok and urls != self.last_urls:
+            self.on_log(f"[分发] 地址已更新: {urls[0]}" +
+                        (f"（另有 {len(urls) - 1} 个备选）" if len(urls) > 1 else ""))
+        self.last_urls = urls
         self.ok = ok
         return ok
 
     def run(self) -> None:
-        # 启动即发一次，之后按间隔；地址变化时立即补发
+        # 启动即发一次，之后按间隔
         self._publish_once()
         while not self.stop_evt.is_set():
             self.stop_evt.wait(self.interval)
             if self.stop_evt.is_set():
                 break
             try:
-                url = self.url_provider()
-                if url != self.last_url or not self.ok:
-                    self._publish_once()
-                else:
-                    self._publish_once()   # 心跳：刷新 ts，让云端页知道电脑还在线
-            except Exception as e:         # noqa: BLE001
+                self._publish_once()   # 心跳：刷新 ts，顺带发现地址变化
+            except Exception as e:     # noqa: BLE001
                 self.on_log(f"[分发] 异常: {e}")
 
     def stop(self) -> None:

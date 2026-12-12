@@ -344,7 +344,7 @@ def main() -> int:
     if dc.get("enabled") and web is not None:
         try:
             import dispatch
-            disp = dispatch.Dispatcher(dc, lambda: web.public_url,
+            disp = dispatch.Dispatcher(dc, lambda: web.current_urls(),
                                        on_log=lambda s: print(s, flush=True))
             disp.start()
             base = dc.get("public_base", "").rstrip("/")

@@ -10,7 +10,7 @@ body{margin:0;padding:24px 16px;background:#0d0d0d;color:#e8e8e8;
      font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
      display:flex;flex-direction:column;align-items:center;min-height:100vh}
 h1{font-size:17px;font-weight:600;margin:8px 0 4px}
-.sub{font-size:13px;color:#8a8a8a;margin-bottom:24px}
+.sub{font-size:13px;color:#8a8a8a;margin-bottom:24px;text-align:center}
 .card{width:100%;max-width:420px;background:#1a1a1a;border:1px solid #333;
       border-radius:14px;padding:20px;text-align:center}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;
@@ -20,6 +20,10 @@ h1{font-size:17px;font-weight:600;margin:8px 0 4px}
 a.btn{display:block;padding:18px;font-size:18px;font-weight:600;color:#0b0b0b;
       background:#7fd3a0;border-radius:10px;text-decoration:none;margin:6px 0}
 a.btn.disabled{background:#3a3a3a;color:#777;pointer-events:none}
+a.alt{display:block;padding:11px;font-size:14px;color:#cfcfcf;background:#242424;
+      border:1px solid #333;border-radius:9px;text-decoration:none;
+      margin:6px 0;word-break:break-all}
+a.alt .ok{color:#7fd3a0}
 .meta{font-size:12px;color:#666;margin-top:12px;line-height:1.7;word-break:break-all}
 .tip{font-size:12px;color:#8a8a8a;margin-top:18px;line-height:1.8;max-width:420px}
 </style></head><body>
@@ -27,34 +31,87 @@ a.btn.disabled{background:#3a3a3a;color:#777;pointer-events:none}
 <div class="sub">此页只分发地址，实际通信在你的局域网内</div>
 <div class="card">
   <div id="state"><span class="dot" id="dot"></span><span id="stateTxt">查询中……</span></div>
-  <a class="btn disabled" id="go" href="#">进入发送页</a>
+  <div id="main"></div>
+  <div id="alts"></div>
   <div class="meta" id="meta"></div>
 </div>
 <div class="tip">
-  手机需与电脑连<strong>同一个 Wi-Fi</strong>。<br>
-  本页每 8 秒自动刷新地址；电脑离线时按钮置灰。<br>
-  若打不开，检查电脑是否开机、服务是否运行、是否同一网段。
+  手机需与电脑连<strong>同一个网络</strong>——同一个 Wi-Fi，或电脑连你手机的热点。<br>
+  本页每 8 秒刷新地址；电脑换了网络（比如从家里切到热点）会自动跟上。<br>
+  多个地址时点那个能打开的即可，打勾的是探测通的。
 </div>
 <script>
-const go=document.getElementById('go'), dot=document.getElementById('dot'),
-      st=document.getElementById('stateTxt'), meta=document.getElementById('meta');
+const dot=document.getElementById('dot'), st=document.getElementById('stateTxt'),
+      mainEl=document.getElementById('main'), alts=document.getElementById('alts'),
+      meta=document.getElementById('meta');
+let picked=null;
+
+function probe(u){
+  return new Promise(res=>{
+    const c=new AbortController();
+    const t=setTimeout(()=>{try{c.abort()}catch(e){};res(false)},1600);
+    fetch(u+'ctl?t='+Date.now(),{mode:'no-cors',cache:'no-store',signal:c.signal})
+      .then(()=>{clearTimeout(t);res(true)})
+      .catch(()=>{clearTimeout(t);res(false)});
+  });
+}
+
+function render(urls,fresh){
+  mainEl.innerHTML=''; alts.innerHTML='';
+  if(!urls.length) return;
+  const base=urls[0];
+  const a=document.createElement('a');
+  a.className='btn'+(fresh?'':' disabled');
+  a.href=fresh?base:'#'; a.textContent=fresh?'进入发送页':(base||'-');
+  if(fresh) a.textContent='进入发送页';
+  mainEl.appendChild(a);
+  if(urls.length>1){
+    urls.slice(1).forEach(u=>{
+      const b=document.createElement('a');
+      b.className='alt'; b.href=fresh?u:'#';
+      b.innerHTML='<span class="ok"></span>'+u;
+      alts.appendChild(b);
+    });
+  }
+}
+
+function setMain(u,fresh,okTag){
+  const a=mainEl.querySelector('a');
+  if(!a) return;
+  a.className='btn'+(fresh?'':' disabled');
+  a.href=fresh?u:'#';
+  a.textContent=fresh?('进入发送页'+(okTag?' ✓':'')):(u||'-');
+}
+
 async function tick(){
   try{
     const r=await fetch('url.json?t='+Date.now(),{cache:'no-store'});
     if(!r.ok) throw 0;
     const j=await r.json();
     const age=Math.round(Date.now()/1000-(j.ts||0));
-    const online=age<90 && j.url;
+    const urls=(j.urls&&j.urls.length?j.urls:(j.url?[j.url]:[]));
+    const online=age<90 && urls.length>0;
     dot.className='dot '+(online?'on':'off');
     st.textContent=online?'电脑在线':'电脑离线';
-    if(online){ go.href=j.url; go.className='btn'; go.textContent='进入发送页'; }
-    else{ go.href='#'; go.className='btn disabled'; go.textContent='电脑离线'; }
-    meta.innerHTML='地址：'+(j.url||'-')+'<br>更新于 '+
-      (j.ts?new Date(j.ts*1000).toLocaleTimeString():'-')+'（'+age+' 秒前）';
+    if(urls.join()!==picked){
+      picked=urls.join(''); render(urls,online);
+    }else{
+      setMain(urls[0],online,false);
+    }
+    meta.innerHTML='主地址：'+(urls[0]||'-')+
+      '<br>更新于 '+(j.ts?new Date(j.ts*1000).toLocaleTimeString():'-')+
+      '（'+age+' 秒前）';
+    if(!online) return;
+    for(const u of urls){
+      if(await probe(u)){
+        setMain(u,true,true);
+        break;
+      }
+    }
   }catch(e){
     dot.className='dot off'; st.textContent='无法读取地址';
-    go.className='btn disabled'; go.textContent='不可用';
-    meta.textContent='url.json 读取失败';
+    mainEl.innerHTML='<a class="btn disabled" href="#">不可用</a>';
+    alts.innerHTML=''; meta.textContent='url.json 读取失败';
   }
 }
 tick(); setInterval(tick,8000);
