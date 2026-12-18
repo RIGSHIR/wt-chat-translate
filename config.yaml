@@ -114,11 +114,11 @@ bombsite:
   align_tolerance: 0.2   # 偏角小于多少度算「已对准」
   bar_range: 5           # 角度横条半量程（±5°）
 
-  # 外观
+  # 外观（逻辑像素，内部 ×1.5 换算物理）
   width: 320
-  height: 74
-  x: 9
-  y: 470
+  height: 71           # 物理 106
+  x: 283               # 物理 424：游戏画面左上角空域
+  y: 0                 # 物理 0：紧贴屏幕最上沿
   font_px: 17
   font_small: 11
   alpha: 0.9
