@@ -81,24 +81,36 @@ class Dispatcher(threading.Thread):
             self.on_log(f"[分发] scp 异常: {e}")
             return False
 
+    def _http_post(self, url: str, payload: dict, headers: dict):
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        req = urllib.request.Request(url, data=body, method="POST")
+        req.add_header("Content-Type", "application/json")
+        for k, v in headers.items():
+            req.add_header(k, v)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as r:
+                return json.loads(r.read().decode("utf-8") or "{}")
+        except Exception as e:                # noqa: BLE001
+            self.on_log(f"[分发] 上传失败: {e}")
+            return None
+
     def _publish_http(self, urls: list[str]) -> bool:
-        """多人模式：心跳 POST 到云端注册表，云端按 nick 存一条。"""
+        """多人模式：每次上传前先领一个一次性 token（5 分钟有效，用一次即废）。"""
         api = str(self.cfg.get("api_base", "")).rstrip("/")
         if not api:
             return False
-        body = json.dumps({"nick": self.nick, "urls": urls},
-                          ensure_ascii=False).encode("utf-8")
-        req = urllib.request.Request(api + "/submit", data=body, method="POST")
-        req.add_header("Content-Type", "application/json")
-        tok = str(self.cfg.get("submit_token", ""))
-        if tok:
-            req.add_header("X-WT-Token", tok)
-        try:
-            with urllib.request.urlopen(req, timeout=10) as r:
-                return r.status == 200
-        except Exception as e:                # noqa: BLE001
-            self.on_log(f"[分发] 上传失败: {e}")
+        key = str(self.cfg.get("api_key") or self.cfg.get("submit_token") or "")
+        if not key:
             return False
+        # 1) 用长期凭证换一次性 token
+        j = self._http_post(api + "/token", {}, {"X-WT-Key": key})
+        tok = (j or {}).get("token")
+        if not tok:
+            return False
+        # 2) 用这个 token 提交，提交即作废
+        r = self._http_post(api + "/submit", {"nick": self.nick, "urls": urls},
+                            {"X-WT-Token": tok})
+        return bool(r and r.get("ok"))
 
     def _publish_scp(self, urls: list[str]) -> bool:
         """单人模式：scp url.json 到静态目录（老路子）。"""

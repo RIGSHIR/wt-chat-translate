@@ -292,11 +292,12 @@ New-NetFirewallRule -DisplayName "wt-chat-translate-8765" `
 
 - 云端 = nginx 静态页 + 注册表 API（`cloud/registry.py`，只听 127.0.0.1:8123，
   nginx 把 `/wt/api/` 反代过去；systemd 单元 `cloud/wt-registry.service`）；
-- 客户端 `dispatch.mode: http`，只要 `api_base` + `submit_token`，不用给 SSH 密钥：
-  - `POST {api_base}/submit` `{"nick","urls"}`（请求头 `X-WT-Token`）
-  - `GET {api_base}/list` → `{"users": [{"nick","urls","ts"}, …]}`
+- 客户端 `dispatch.mode: http`，只要 `api_base` + `api_key`，不用给 SSH 密钥：
+  - `POST {api_base}/token`（请求头 `X-WT-Key`）→ 领一个**一次性上传 token**（5 分钟有效，用一次即废）
+  - `POST {api_base}/submit` `{"nick","urls"}`（请求头 `X-WT-Token: <一次性 token>`）—— 每次心跳都先领新 token
   - `POST {api_base}/withdraw` `{"nick"}` 主动下线
-- token 在云端 `/opt/wt-registry/token`，与客户端 `dispatch.submit_token` 一致；
+  - `GET {api_base}/list` → `{"users": [{"nick","urls","ts"}, …]}`
+- 长期凭证 `api_key` 在云端 `/opt/wt-registry/token`，与客户端 `dispatch.api_key` 一致
 - 旧单人模式仍保留：`dispatch.mode: scp` 上传 `url.json` / `index.html`；
 - 入口页按时间戳判在线（90 秒无心跳即置灰）。
 

@@ -5,15 +5,18 @@
 云服务器上跑的小服务（python3 标准库，无依赖）。nginx 把 /wt/api/ 反代到本服务：
 
     GET  /list                     -> {"users": [{"nick","urls","ts"}, ...]}
-    POST /submit   {"nick","urls"} -> {"ok": true}
-    POST /withdraw {"nick"}        -> {"ok": true}
+    POST /token                    -> {"token": "...", "exp": 1797..., "ttl": 300}
+                                      （请求头 X-WT-Key = 同目录 token 文件的长期凭证）
+    POST /submit   {"nick","urls"} -> {"ok": true}   （请求头 X-WT-Token = 一次性 token）
+    POST /withdraw {"nick"}        -> {"ok": true}   （请求头 X-WT-Token = 一次性 token）
 
-写接口要求请求头 X-WT-Token == 同目录 token 文件内容。
-数据落盘 users/<nick>.json；超过 STALE 秒没心跳的会被清掉。
+一次性 token：5 分钟有效，用一次即废（消费掉就删）。数据落盘 users/<nick>.json；
+超过 STALE 秒没心跳的会被清掉。
 """
 import json
 import os
 import re
+import secrets
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -27,18 +30,38 @@ PORT = 8123
 STALE = 86400          # 一天没心跳就从磁盘清掉
 MAX_USERS = 200
 MAX_URLS = 8
+TOKEN_TTL = 300        # 一次性上传 token 的有效期（秒）
 
 _lock = threading.Lock()
+_tokens = {}           # 一次性 token -> 过期时间戳
 _bad_chars = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
 _url_re = re.compile(r"^https?://[A-Za-z0-9.\-:\[\]]+/?$")
 
 
-def _token():
+def _master_key():
     try:
         with open(TOKEN_FILE, encoding="utf-8") as f:
             return f.read().strip()
     except OSError:
         return ""
+
+
+def _peek_token(tok):
+    """校验一次性 token 是否有效；不管结果，都把它消费掉（一次即废）。"""
+    now = time.time()
+    exp = _tokens.pop(tok, None)
+    for k in [k for k, v in _tokens.items() if v <= now]:
+        _tokens.pop(k, None)
+    return exp is not None and exp > now
+
+
+def _issue_token():
+    now = time.time()
+    for k in [k for k, v in _tokens.items() if v <= now]:
+        _tokens.pop(k, None)
+    tok = secrets.token_urlsafe(18)
+    _tokens[tok] = now + TOKEN_TTL
+    return tok, int(now + TOKEN_TTL)
 
 
 def _clean_nick(s):
@@ -127,11 +150,19 @@ class Handler(BaseHTTPRequestHandler):
         p = self.path.split("?", 1)[0].rstrip("/") or "/"
         return p
 
+    def _body(self):
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            raw = self.rfile.read(min(n, 8192)) if n > 0 else b"{}"
+            return json.loads(raw.decode("utf-8"))
+        except Exception:                          # noqa: BLE001
+            return None
+
     def do_OPTIONS(self):                          # noqa: N802
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-WT-Token")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-WT-Key, X-WT-Token")
         self.send_header("Content-Length", "0")
         self.end_headers()
 
@@ -144,16 +175,27 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):                             # noqa: N802
         p = self._path()
+        data = self._body()        # 先把请求体读干净（keep-alive 下不能留尾巴）
+
+        # ── 领一次性 token：用长期凭证换 ──
+        if p == "/token":
+            mk = _master_key()
+            if not mk or self.headers.get("X-WT-Key", "") != mk:
+                return self._send(401, {"error": "bad key"})
+            with _lock:
+                tok, exp = _issue_token()
+            return self._send(200, {"token": tok, "exp": exp, "ttl": TOKEN_TTL})
+
         if p not in ("/submit", "/withdraw"):
             return self._send(404, {"error": "not found"})
-        tok = _token()
-        if not tok or self.headers.get("X-WT-Token", "") != tok:
-            return self._send(401, {"error": "bad token"})
-        try:
-            n = int(self.headers.get("Content-Length") or 0)
-            raw = self.rfile.read(min(n, 8192)) if n > 0 else b"{}"
-            data = json.loads(raw.decode("utf-8"))
-        except Exception:                          # noqa: BLE001
+
+        # ── 一次性 token：用一次就废 ──
+        with _lock:
+            ok_tok = _peek_token(self.headers.get("X-WT-Token", ""))
+        if not ok_tok:
+            return self._send(401, {"error": "token invalid or expired"})
+
+        if not isinstance(data, dict):
             return self._send(400, {"error": "bad json"})
         nick = _clean_nick(data.get("nick"))
         if not nick:
