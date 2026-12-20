@@ -278,20 +278,29 @@ New-NetFirewallRule -DisplayName "wt-chat-translate-8765" `
 
 ### 网址分发（云服务器仅作入口）
 
-手机不必记局域网 IP：电脑端每 30 秒把当前发送页地址上传到云服务器的静态目录，
+手机不必记局域网 IP：电脑端每 30 秒把当前发送页地址上传到云服务器，
 手机访问云端入口页拿地址，**实际翻译/发送通信仍走局域网**。
 
 ```
-手机 → http://<云服务器>/wt/   （静态页，每 8s 拉 url.json）
+手机 → http://<云服务器>/wt/   （入口页，每 8s 拉 api/list）
         ↓ 点击「进入发送页」
       http://<局域网IP>:8765/   （真正的发送页）
 ```
 
-- 云端只需静态托管空间（nginx 即可），不跑任何服务进程；
-- 电脑端用系统自带 `scp` 上传 `url.json`（含时间戳）与 `index.html`；
-- 入口页按时间戳判断在线（90 秒无心跳即置灰）；
-- 配置在 `dispatch:` 段（host/user/key_path/remote_dir/public_base/interval）。
-  个人服务器信息建议放 `config.local.yaml`，不进版本库。
+多人版：每个人用各自的 `nick` 上传自己的地址，入口页按昵称列出，在线的排前面；
+每个人都可以选择不上传——把各自 `config.yaml` 里的 `dispatch.enabled` 关掉即可。
+
+- 云端 = nginx 静态页 + 注册表 API（`cloud/registry.py`，只听 127.0.0.1:8123，
+  nginx 把 `/wt/api/` 反代过去；systemd 单元 `cloud/wt-registry.service`）；
+- 客户端 `dispatch.mode: http`，只要 `api_base` + `submit_token`，不用给 SSH 密钥：
+  - `POST {api_base}/submit` `{"nick","urls"}`（请求头 `X-WT-Token`）
+  - `GET {api_base}/list` → `{"users": [{"nick","urls","ts"}, …]}`
+  - `POST {api_base}/withdraw` `{"nick"}` 主动下线
+- token 在云端 `/opt/wt-registry/token`，与客户端 `dispatch.submit_token` 一致；
+- 旧单人模式仍保留：`dispatch.mode: scp` 上传 `url.json` / `index.html`；
+- 入口页按时间戳判在线（90 秒无心跳即置灰）。
+
+**局域网地址只在同一个 Wi-Fi / 热点内可达**——不同网络的手机点了也打不开。
 
 #### 多网卡 / 手机热点
 
@@ -514,7 +523,8 @@ Vy 最高的桶即最佳爬升速度区间。
 | 字幕全是原文 | 没密钥 / 云端挂了 | 看日志里的 `[统计]` 和警告行 |
 | 手机打不开页面 | 防火墙 / 不在同一网段 | 检查第 7 步的规则；`ping` 一下电脑 IP |
 | 电脑改用手机热点后手机连不上 | 曾把启动时的旧地址发出去（已修） | 看日志里的 `[分发] 地址已更新`；入口页 30 秒内自动跟上 |
-| 入口页显示离线但其实在线 | 云服务器 22 端口偶尔不通 | 看日志 `[分发] scp 失败`；下一轮心跳会重试 |
+| 入口页显示离线但其实在线 | 云端 API 不通 / 心跳被拒 | 看日志 `[分发] 上传失败`；下一轮心跳会重试；确认 `submit_token` 一致 |
+| 自己的名字没出现在入口页 | `dispatch.enabled` 关着，或 `nick`/`api_base` 没填 | 在自己 config 里打开 enabled 并填好（见「网址分发」） |
 | 手机显示 PIN 不正确 | 服务重启换了随机 PIN | 看启动日志里的 `[手机] PIN = `；想固定就填 `web.token` |
 | 服务在跑但没反应 | 游标卡住 | 已修复：15 秒无消息自动重对齐 |
 | 译文带解释 | 模型不听话 | 换模型或调低 `temperature` |
@@ -537,8 +547,10 @@ Vy 最高的桶即最佳爬升速度区间。
 | `climb.py` | 最佳爬升速度（按机型 + 高度层累积，跨会话持久化）|
 | `composer.py` | `Ctrl+F9` 输入框、剪贴板写入、窗口激活 |
 | `websend.py` | 局域网 HTTP 服务 + 手机页面（开关、弹种、发送）|
-| `dispatch.py` | 云服务器地址分发（scp 上传 `url.json`）|
-| `dispatch_page.html` | 云端静态入口页 |
+| `dispatch.py` | 云服务器地址分发（http 注册表 / scp 两种）|
+| `dispatch_page.html` | 云端入口页（多人地址列表）|
+| `cloud/registry.py` | 云端注册表服务（地址上传/列出，127.0.0.1:8123）|
+| `cloud/wt-registry.service` | 该服务的 systemd 单元 |
 | `config.yaml` | 全部参数（模板：默认只开字幕）|
 | `config.local.yaml` | 本机私有覆盖，不进版本库 |
 | `state.json` / `climb_data.json` | 运行时产物，不进版本库 |

@@ -10,41 +10,39 @@ body{margin:0;padding:24px 16px;background:#0d0d0d;color:#e8e8e8;
      font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
      display:flex;flex-direction:column;align-items:center;min-height:100vh}
 h1{font-size:17px;font-weight:600;margin:8px 0 4px}
-.sub{font-size:13px;color:#8a8a8a;margin-bottom:24px;text-align:center}
+.sub{font-size:13px;color:#8a8a8a;margin-bottom:12px;text-align:center}
+.sum{font-size:12px;color:#777;margin-bottom:12px;min-height:16px}
 .card{width:100%;max-width:420px;background:#1a1a1a;border:1px solid #333;
-      border-radius:14px;padding:20px;text-align:center}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;
-     background:#666;vertical-align:middle}
+      border-radius:14px;padding:14px 18px 12px;text-align:center;margin-bottom:12px}
+.card.off{opacity:.55}
+.head{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:8px}
+.nick{font-size:15px;font-weight:600}
+.age{font-size:12px;color:#666}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#666}
 .dot.on{background:#7fd3a0}.dot.off{background:#ff8a6b}
-#state{font-size:14px;color:#bbb;margin-bottom:14px}
-a.btn{display:block;padding:18px;font-size:18px;font-weight:600;color:#0b0b0b;
+a.btn{display:block;padding:14px;font-size:16px;font-weight:600;color:#0b0b0b;
       background:#7fd3a0;border-radius:10px;text-decoration:none;margin:6px 0}
 a.btn.disabled{background:#3a3a3a;color:#777;pointer-events:none}
-a.alt{display:block;padding:11px;font-size:14px;color:#cfcfcf;background:#242424;
+a.alt{display:block;padding:9px;font-size:13px;color:#cfcfcf;background:#242424;
       border:1px solid #333;border-radius:9px;text-decoration:none;
       margin:6px 0;word-break:break-all}
-a.alt .ok{color:#7fd3a0}
-.meta{font-size:12px;color:#666;margin-top:12px;line-height:1.7;word-break:break-all}
+.empty{width:100%;max-width:420px;padding:24px;text-align:center;color:#888;
+       border:1px dashed #333;border-radius:14px}
 .tip{font-size:12px;color:#8a8a8a;margin-top:18px;line-height:1.8;max-width:420px}
+.tip code{color:#bdb}
 </style></head><body>
-<h1>战争雷霆 · 手机发送</h1>
+<h1>战争雷霆 · 手机发送入口</h1>
 <div class="sub">此页只分发地址，实际通信在你的局域网内</div>
-<div class="card">
-  <div id="state"><span class="dot" id="dot"></span><span id="stateTxt">查询中……</span></div>
-  <div id="main"></div>
-  <div id="alts"></div>
-  <div class="meta" id="meta"></div>
-</div>
+<div class="sum" id="sum"></div>
+<div id="list" style="width:100%;max-width:420px"></div>
 <div class="tip">
-  手机需与电脑连<strong>同一个网络</strong>——同一个 Wi-Fi，或电脑连你手机的热点。<br>
-  本页每 8 秒刷新地址；电脑换了网络（比如从家里切到热点）会自动跟上。<br>
-  多个地址时点那个能打开的即可，打勾的是探测通的。
+  只有<strong>和电脑连同一个 Wi-Fi / 热点的手机</strong>才打得开下面的地址。<br>
+  列表每 8 秒刷新；电脑换了网络地址会自动跟上。<br>
+  想把自己的地址也放上来：在自己电脑的 <code>config.yaml</code> 的 <code>dispatch</code> 段填 <code>nick</code> 和 <code>api_base</code>（并把 <code>enabled</code> 改成 true）；不想上传就关掉 <code>enabled</code>。
 </div>
 <script>
-const dot=document.getElementById('dot'), st=document.getElementById('stateTxt'),
-      mainEl=document.getElementById('main'), alts=document.getElementById('alts'),
-      meta=document.getElementById('meta');
-let picked=null;
+const listEl=document.getElementById('list'), sumEl=document.getElementById('sum');
+let sig='';
 
 function probe(u){
   return new Promise(res=>{
@@ -56,62 +54,74 @@ function probe(u){
   });
 }
 
-function render(urls,fresh){
-  mainEl.innerHTML=''; alts.innerHTML='';
-  if(!urls.length) return;
-  const base=urls[0];
-  const a=document.createElement('a');
-  a.className='btn'+(fresh?'':' disabled');
-  a.href=fresh?base:'#'; a.textContent=fresh?'进入发送页':(base||'-');
-  if(fresh) a.textContent='进入发送页';
-  mainEl.appendChild(a);
-  if(urls.length>1){
-    urls.slice(1).forEach(u=>{
-      const b=document.createElement('a');
-      b.className='alt'; b.href=fresh?u:'#';
-      b.innerHTML='<span class="ok"></span>'+u;
-      alts.appendChild(b);
-    });
-  }
+function ago(ts){
+  const s=Math.max(0,Math.round(Date.now()/1000-ts));
+  if(s<60) return s+' 秒前';
+  if(s<3600) return Math.round(s/60)+' 分钟前';
+  return Math.round(s/3600)+' 小时前';
 }
 
-function setMain(u,fresh,okTag){
-  const a=mainEl.querySelector('a');
-  if(!a) return;
-  a.className='btn'+(fresh?'':' disabled');
-  a.href=fresh?u:'#';
-  a.textContent=fresh?('进入发送页'+(okTag?' ✓':'')):(u||'-');
+function card(u,online){
+  const d=document.createElement('div');
+  d.className='card'+(online?'':' off');
+  const head=document.createElement('div'); head.className='head';
+  head.innerHTML='<span class="dot '+(online?'on':'off')+'"></span>'+
+                 '<span class="nick"></span><span class="age"></span>';
+  head.querySelector('.nick').textContent=u.nick;
+  const ageEl=head.querySelector('.age');
+  ageEl.textContent=ago(u.ts); ageEl.dataset.ts=u.ts;
+  d.appendChild(head);
+  const urls=u.urls||[];
+  urls.forEach((ur,i)=>{
+    const a=document.createElement('a');
+    a.className=(i===0?'btn':'alt')+(online?'':' disabled');
+    a.href=online?ur:'#';
+    a.target='_blank'; a.rel='noreferrer';
+    a.textContent=i===0?'进入发送页':ur;
+    a.dataset.url=ur;
+    d.appendChild(a);
+  });
+  return d;
+}
+
+function render(users,online){
+  listEl.innerHTML='';
+  users.forEach(u=> listEl.appendChild(card(u, online.indexOf(u)>=0)));
+  // 逐个探测主地址，通了打个勾
+  online.forEach(u=>{
+    const url=(u.urls||[])[0];
+    if(!url) return;
+    probe(url).then(ok=>{
+      if(!ok) return;
+      let a=null;
+      listEl.querySelectorAll('a').forEach(x=>{ if(x.dataset.url===url) a=x; });
+      if(a && a.textContent==='进入发送页') a.textContent='进入发送页 ✓';
+    });
+  });
 }
 
 async function tick(){
   try{
-    const r=await fetch('url.json?t='+Date.now(),{cache:'no-store'});
+    const r=await fetch('api/list?t='+Date.now(),{cache:'no-store'});
     if(!r.ok) throw 0;
     const j=await r.json();
-    const age=Math.round(Date.now()/1000-(j.ts||0));
-    const urls=(j.urls&&j.urls.length?j.urls:(j.url?[j.url]:[]));
-    const online=age<90 && urls.length>0;
-    dot.className='dot '+(online?'on':'off');
-    st.textContent=online?'电脑在线':'电脑离线';
-    if(urls.join()!==picked){
-      picked=urls.join(''); render(urls,online);
-    }else{
-      setMain(urls[0],online,false);
+    const users=(j.users||[]).slice().sort((a,b)=>b.ts-a.ts);
+    const now=Date.now()/1000;
+    const online=users.filter(u=>now-u.ts<90);
+    sumEl.textContent=users.length?('在线 '+online.length+' / 共 '+users.length+' 人'):'';
+    if(!users.length){
+      listEl.innerHTML='<div class="empty">暂无人上传地址</div>';
+      sig='[]'; return;
     }
-    meta.innerHTML='主地址：'+(urls[0]||'-')+
-      '<br>更新于 '+(j.ts?new Date(j.ts*1000).toLocaleTimeString():'-')+
-      '（'+age+' 秒前）';
-    if(!online) return;
-    for(const u of urls){
-      if(await probe(u)){
-        setMain(u,true,true);
-        break;
-      }
+    const s=JSON.stringify(users.map(u=>[u.nick,u.urls,u.ts<now-90]));
+    if(s!==sig){ sig=s; render(users,online); }
+    for(const el of listEl.querySelectorAll('.age')){
+      el.textContent=ago(Number(el.dataset.ts));
     }
   }catch(e){
-    dot.className='dot off'; st.textContent='无法读取地址';
-    mainEl.innerHTML='<a class="btn disabled" href="#">不可用</a>';
-    alts.innerHTML=''; meta.textContent='url.json 读取失败';
+    sumEl.textContent='读取地址列表失败';
+    listEl.innerHTML='<div class="empty">无法读取地址列表（api/list）</div>';
+    sig='';
   }
 }
 tick(); setInterval(tick,8000);

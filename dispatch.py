@@ -1,21 +1,26 @@
 # -*- coding: utf-8 -*-
 """
 网址分发器：把本地发送页的局域网地址上传到云服务器，
-手机访问云端静态页拿到地址后，实际通信仍走局域网。
+手机访问云端页面拿到地址后，实际通信仍走局域网。
 
-云端只需要一个能托管静态文件的空间（nginx / apache / 对象存储静态网站均可）：
-  - index.html  分发页（本目录 dispatch_page.html，上传一次即可）
-  - url.json    电脑端周期性上传的地址快照
+两种上传方式（dispatch.mode）：
+  - http  多人模式：POST 到注册表 API（cloud/registry.py + nginx /wt/api/），
+          每人一个 nick，云端页面列出所有人；只需要 api_base + submit_token，
+          不用给云服务器 SSH 密钥（推荐）
+  - scp   单人模式：把 url.json / index.html 传到 nginx 静态目录
 
-传输默认走 OpenSSH scp（Windows 自带），不需要在云服务器上跑任何服务进程。
+云端页面 dispatch_page.html 读 /wt/api/list 展示所有人的地址
+（每人可以选择上传或不上传——就是自己这边 dispatch.enabled 开不开）。
 """
 from __future__ import annotations
 
 import json
 import os
+import socket
 import subprocess
 import threading
 import time
+import urllib.request
 from pathlib import Path
 
 # pythonw 无控制台；控制台子进程（scp/ssh）默认会新建可见黑窗，必须压掉
@@ -34,6 +39,10 @@ class Dispatcher(threading.Thread):
         self.interval = float(cfg.get("interval", 30))
         self.last_urls: list[str] = []
         self.ok = False
+        # mode: 显式写了就用写的，否则有 api_base 就当 http
+        self.mode = str(cfg.get("mode") or
+                        ("http" if cfg.get("api_base") else "scp")).lower()
+        self.nick = str(cfg.get("nick") or "").strip() or socket.gethostname() or "player"
 
     # ── 取地址（允许字符串或列表；每次调用都会重新枚举网卡）──
     def _provider_urls(self) -> list[str]:
@@ -72,10 +81,27 @@ class Dispatcher(threading.Thread):
             self.on_log(f"[分发] scp 异常: {e}")
             return False
 
-    def _publish_once(self) -> bool:
-        urls = self._provider_urls()
-        if not urls:
+    def _publish_http(self, urls: list[str]) -> bool:
+        """多人模式：心跳 POST 到云端注册表，云端按 nick 存一条。"""
+        api = str(self.cfg.get("api_base", "")).rstrip("/")
+        if not api:
             return False
+        body = json.dumps({"nick": self.nick, "urls": urls},
+                          ensure_ascii=False).encode("utf-8")
+        req = urllib.request.Request(api + "/submit", data=body, method="POST")
+        req.add_header("Content-Type", "application/json")
+        tok = str(self.cfg.get("submit_token", ""))
+        if tok:
+            req.add_header("X-WT-Token", tok)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as r:
+                return r.status == 200
+        except Exception as e:                # noqa: BLE001
+            self.on_log(f"[分发] 上传失败: {e}")
+            return False
+
+    def _publish_scp(self, urls: list[str]) -> bool:
+        """单人模式：scp url.json 到静态目录（老路子）。"""
         payload = {"url": urls[0], "urls": urls, "ts": int(time.time())}
         tmp = HERE / "_dispatch_url.json"
         tmp.write_text(json.dumps(payload, ensure_ascii=False), "utf-8")
@@ -88,6 +114,14 @@ class Dispatcher(threading.Thread):
             tmp.unlink()
         except Exception:                     # noqa: BLE001
             pass
+        return ok
+
+    def _publish_once(self) -> bool:
+        urls = self._provider_urls()
+        if not urls:
+            return False
+        ok = (self._publish_http(urls) if self.mode == "http"
+              else self._publish_scp(urls))
         if ok and urls != self.last_urls:
             self.on_log(f"[分发] 地址已更新: {urls[0]}" +
                         (f"（另有 {len(urls) - 1} 个备选）" if len(urls) > 1 else ""))

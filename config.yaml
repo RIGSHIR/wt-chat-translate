@@ -79,7 +79,11 @@ privacy:
 # 云端只需静态托管空间；实际通信仍走局域网
 dispatch:
   enabled: false
-  host: ""            # 云服务器地址
+  mode: "http"        # http = 多人注册表 API（推荐）；scp = 老的单人静态上传
+  nick: ""            # 入口页上显示的名字，留空 = 电脑名
+  api_base: ""        # 如 http://1.2.3.4/wt/api（mode: http 用）
+  submit_token: ""    # 云端 token，与服务端 /opt/wt-registry/token 一致
+  host: ""            # 云服务器地址（mode: scp 用）
   port: 22
   user: ""            # SSH 用户名
   key_path: ""        # 私钥路径（留空则用 ssh 默认密钥/代理）

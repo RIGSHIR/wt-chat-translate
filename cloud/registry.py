@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""wt-chat-translate 地址分发 · 云端注册表服务
+
+云服务器上跑的小服务（python3 标准库，无依赖）。nginx 把 /wt/api/ 反代到本服务：
+
+    GET  /list                     -> {"users": [{"nick","urls","ts"}, ...]}
+    POST /submit   {"nick","urls"} -> {"ok": true}
+    POST /withdraw {"nick"}        -> {"ok": true}
+
+写接口要求请求头 X-WT-Token == 同目录 token 文件内容。
+数据落盘 users/<nick>.json；超过 STALE 秒没心跳的会被清掉。
+"""
+import json
+import os
+import re
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from socketserver import ThreadingMixIn
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+USER_DIR = os.path.join(BASE, "users")
+TOKEN_FILE = os.path.join(BASE, "token")
+HOST = "127.0.0.1"
+PORT = 8123
+STALE = 86400          # 一天没心跳就从磁盘清掉
+MAX_USERS = 200
+MAX_URLS = 8
+
+_lock = threading.Lock()
+_bad_chars = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
+_url_re = re.compile(r"^https?://[A-Za-z0-9.\-:\[\]]+/?$")
+
+
+def _token():
+    try:
+        with open(TOKEN_FILE, encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def _clean_nick(s):
+    s = _bad_chars.sub("", str(s or "").strip())
+    s = "".join(ch for ch in s if ch.isprintable()).strip(" .")
+    return s[:24]
+
+
+def _urls_ok(u):
+    out = []
+    if not isinstance(u, list):
+        return out
+    for x in u:
+        if isinstance(x, str):
+            x = x.strip()
+            if 0 < len(x) <= 120 and _url_re.match(x):
+                out.append(x)
+        if len(out) >= MAX_URLS:
+            break
+    return out
+
+
+def _list_users():
+    users = []
+    now = time.time()
+    try:
+        names = os.listdir(USER_DIR)
+    except OSError:
+        return users
+    for fn in names:
+        if not fn.endswith(".json"):
+            continue
+        p = os.path.join(USER_DIR, fn)
+        try:
+            with open(p, encoding="utf-8") as f:
+                u = json.load(f)
+            ts = float(u.get("ts") or 0)
+            if now - ts > STALE:
+                os.remove(p)
+                continue
+            users.append({"nick": u.get("nick", fn[:-5]), "urls": u.get("urls", []), "ts": int(ts)})
+        except Exception:                        # noqa: BLE001
+            continue
+    users.sort(key=lambda x: x["ts"], reverse=True)
+    return users
+
+
+def _write_user(nick, urls):
+    os.makedirs(USER_DIR, exist_ok=True)
+    p = os.path.join(USER_DIR, nick + ".json")
+    tmp = p + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump({"nick": nick, "urls": urls, "ts": int(time.time())}, f, ensure_ascii=False)
+    os.replace(tmp, p)
+
+
+def _remove_user(nick):
+    try:
+        os.remove(os.path.join(USER_DIR, nick + ".json"))
+    except OSError:
+        pass
+
+
+class ThreadingHTTPServer(ThreadingMixIn, HTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, fmt, *args):            # 静默，交给nginx日志
+        pass
+
+    def _send(self, code, obj):
+        body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _path(self):
+        p = self.path.split("?", 1)[0].rstrip("/") or "/"
+        return p
+
+    def do_OPTIONS(self):                          # noqa: N802
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-WT-Token")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def do_GET(self):                              # noqa: N802
+        if self._path() == "/list":
+            with _lock:
+                self._send(200, {"users": _list_users()})
+        else:
+            self._send(404, {"error": "not found"})
+
+    def do_POST(self):                             # noqa: N802
+        p = self._path()
+        if p not in ("/submit", "/withdraw"):
+            return self._send(404, {"error": "not found"})
+        tok = _token()
+        if not tok or self.headers.get("X-WT-Token", "") != tok:
+            return self._send(401, {"error": "bad token"})
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            raw = self.rfile.read(min(n, 8192)) if n > 0 else b"{}"
+            data = json.loads(raw.decode("utf-8"))
+        except Exception:                          # noqa: BLE001
+            return self._send(400, {"error": "bad json"})
+        nick = _clean_nick(data.get("nick"))
+        if not nick:
+            return self._send(400, {"error": "bad nick"})
+        with _lock:
+            if p == "/withdraw":
+                _remove_user(nick)
+                return self._send(200, {"ok": True})
+            urls = _urls_ok(data.get("urls"))
+            if not urls:
+                return self._send(400, {"error": "bad urls"})
+            if len(_list_users()) > MAX_USERS and not os.path.exists(
+                    os.path.join(USER_DIR, nick + ".json")):
+                return self._send(429, {"error": "too many users"})
+            _write_user(nick, urls)
+        self._send(200, {"ok": True})
+
+
+def main():
+    os.makedirs(USER_DIR, exist_ok=True)
+    srv = ThreadingHTTPServer((HOST, PORT), Handler)
+    print("wt-registry on %s:%d" % (HOST, PORT), flush=True)
+    srv.serve_forever()
+
+
+if __name__ == "__main__":
+    main()
