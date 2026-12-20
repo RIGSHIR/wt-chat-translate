@@ -4,6 +4,8 @@
 
 不注入 DLL、不读游戏内存、不改游戏文件——只读游戏自带的本地接口 `127.0.0.1:8111`。
 
+> 云端地址分发（手机入口页）上传地址需要 `api_key`：**获取 token 联系 QQ：2683282332**。
+
 ```
 ┌──────────────────┐   只读 HTTP     ┌──────────────┐   云端    ┌────────────┐
 │ War Thunder      │ ──────────────▶ │  本程序       │ ────────▶ │ DeepSeek   │
@@ -289,6 +291,8 @@ New-NetFirewallRule -DisplayName "wt-chat-translate-8765" `
 
 多人版：每个人用各自的 `nick` 上传自己的地址，入口页按昵称列出，在线的排前面；
 每个人都可以选择不上传——把各自 `config.yaml` 里的 `dispatch.enabled` 关掉即可。
+
+> 想接入这个入口页、要 `api_key`（长期凭证）→ **联系 QQ：2683282332**。
 
 - 云端 = nginx 静态页 + 注册表 API（`cloud/registry.py`，只听 127.0.0.1:8123，
   nginx 把 `/wt/api/` 反代过去；systemd 单元 `cloud/wt-registry.service`）；
