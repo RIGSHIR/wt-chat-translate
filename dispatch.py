@@ -20,6 +20,7 @@ import socket
 import subprocess
 import threading
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -43,6 +44,31 @@ class Dispatcher(threading.Thread):
         self.mode = str(cfg.get("mode") or
                         ("http" if cfg.get("api_base") else "scp")).lower()
         self.nick = str(cfg.get("nick") or "").strip() or socket.gethostname() or "player"
+        # 长期更新凭证：/submit 拿到后存盘，之后的动态更新都用它，不再消耗一次性 token
+        self.state_path = HERE / "dispatch_state.json"
+        self.ukey = ""
+        self._load_state()
+
+    def _load_state(self) -> None:
+        try:
+            st = json.loads(self.state_path.read_text(encoding="utf-8"))
+            if (st.get("nick") == self.nick and
+                    st.get("api_base") == str(self.cfg.get("api_base", "")).rstrip("/")):
+                self.ukey = str(st.get("update_key") or "")
+        except Exception:                     # noqa: BLE001
+            pass
+
+    def _save_state(self) -> None:
+        try:
+            if self.ukey:
+                self.state_path.write_text(json.dumps({
+                    "nick": self.nick,
+                    "api_base": str(self.cfg.get("api_base", "")).rstrip("/"),
+                    "update_key": self.ukey}, ensure_ascii=False), "utf-8")
+            elif self.state_path.exists():
+                self.state_path.unlink()
+        except Exception:                     # noqa: BLE001
+            pass
 
     # ── 取地址（允许字符串或列表；每次调用都会重新枚举网卡）──
     def _provider_urls(self) -> list[str]:
@@ -82,6 +108,7 @@ class Dispatcher(threading.Thread):
             return False
 
     def _http_post(self, url: str, payload: dict, headers: dict):
+        """返回 (HTTP 状态码, JSON)；网络错误返回 (0, None)。"""
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         req = urllib.request.Request(url, data=body, method="POST")
         req.add_header("Content-Type", "application/json")
@@ -89,28 +116,46 @@ class Dispatcher(threading.Thread):
             req.add_header(k, v)
         try:
             with urllib.request.urlopen(req, timeout=10) as r:
-                return json.loads(r.read().decode("utf-8") or "{}")
+                return r.status, json.loads(r.read().decode("utf-8") or "{}")
+        except urllib.error.HTTPError as e:
+            try:
+                return e.code, json.loads(e.read().decode("utf-8") or "{}")
+            except Exception:                 # noqa: BLE001
+                return e.code, {}
         except Exception as e:                # noqa: BLE001
-            self.on_log(f"[分发] 上传失败: {e}")
-            return None
+            self.on_log(f"[分发] 请求失败: {e}")
+            return 0, None
 
     def _publish_http(self, urls: list[str]) -> bool:
-        """多人模式：每次上传前先领一个一次性 token（5 分钟有效，用一次即废）。"""
+        """多人模式：首次上传要一次性 token；拿到 update_key 后动态更新长期有效。"""
         api = str(self.cfg.get("api_base", "")).rstrip("/")
         if not api:
             return False
+        payload = {"nick": self.nick, "urls": urls}
+        # 1) 已有长期更新凭证：直接动态更新（改地址/续心跳），不消耗一次性 token
+        if self.ukey:
+            code, _ = self._http_post(api + "/update", payload,
+                                      {"X-WT-Update-Key": self.ukey})
+            if code == 200:
+                return True
+            if code != 401:                   # 网络/服务端错误：下轮重试，凭证保留
+                return False
+            self.ukey = ""                    # 凭证失效（被顶掉/服务器清了）→ 重新走许可
+            self._save_state()
+        # 2) 首次上传：用长期凭证换一次性 token → /submit，拿回 update_key
         key = str(self.cfg.get("api_key") or self.cfg.get("submit_token") or "")
         if not key:
             return False
-        # 1) 用长期凭证换一次性 token
-        j = self._http_post(api + "/token", {}, {"X-WT-Key": key})
-        tok = (j or {}).get("token")
+        code, j = self._http_post(api + "/token", {}, {"X-WT-Key": key})
+        tok = (j or {}).get("token") if code == 200 else None
         if not tok:
             return False
-        # 2) 用这个 token 提交，提交即作废
-        r = self._http_post(api + "/submit", {"nick": self.nick, "urls": urls},
-                            {"X-WT-Token": tok})
-        return bool(r and r.get("ok"))
+        code, r = self._http_post(api + "/submit", payload, {"X-WT-Token": tok})
+        if code == 200 and r and r.get("update_key"):
+            self.ukey = str(r["update_key"])
+            self._save_state()
+            return True
+        return False
 
     def _publish_scp(self, urls: list[str]) -> bool:
         """单人模式：scp url.json 到静态目录（老路子）。"""

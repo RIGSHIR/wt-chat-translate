@@ -293,11 +293,13 @@ New-NetFirewallRule -DisplayName "wt-chat-translate-8765" `
 - 云端 = nginx 静态页 + 注册表 API（`cloud/registry.py`，只听 127.0.0.1:8123，
   nginx 把 `/wt/api/` 反代过去；systemd 单元 `cloud/wt-registry.service`）；
 - 客户端 `dispatch.mode: http`，只要 `api_base` + `api_key`，不用给 SSH 密钥：
-  - `POST {api_base}/token`（请求头 `X-WT-Key`）→ 领一个**一次性上传 token**（5 分钟有效，用一次即废）
-  - `POST {api_base}/submit` `{"nick","urls"}`（请求头 `X-WT-Token: <一次性 token>`）—— 每次心跳都先领新 token
-  - `POST {api_base}/withdraw` `{"nick"}` 主动下线
+  - **首次上传**：`POST {api_base}/token`（头 `X-WT-Key`）领一个**一次性 token**（5 分钟有效，用一次即废）
+    → `POST {api_base}/submit` `{"nick","urls"}`（头 `X-WT-Token: <一次性 token>`）→ 返回长期 `update_key`
+  - **动态更新**（每 30 秒心跳改地址 / 续在线）：`POST {api_base}/update` `{"nick","urls"}` +
+    头 `X-WT-Update-Key: <update_key>` —— **长期有效**，不再消耗一次性 token
+  - `POST {api_base}/withdraw` `{"nick"}`（头 `X-WT-Token`）主动下线
   - `GET {api_base}/list` → `{"users": [{"nick","urls","ts"}, …]}`
-- 长期凭证 `api_key` 在云端 `/opt/wt-registry/token`，与客户端 `dispatch.api_key` 一致
+- 长期凭证 `api_key` 在云端 `/opt/wt-registry/token`；`update_key` 存在本机 `dispatch_state.json`（已 gitignore）
 - 旧单人模式仍保留：`dispatch.mode: scp` 上传 `url.json` / `index.html`；
 - 入口页按时间戳判在线（90 秒无心跳即置灰）。
 

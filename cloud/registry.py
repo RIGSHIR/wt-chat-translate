@@ -7,11 +7,15 @@
     GET  /list                     -> {"users": [{"nick","urls","ts"}, ...]}
     POST /token                    -> {"token": "...", "exp": 1797..., "ttl": 300}
                                       （请求头 X-WT-Key = 同目录 token 文件的长期凭证）
-    POST /submit   {"nick","urls"} -> {"ok": true}   （请求头 X-WT-Token = 一次性 token）
+    POST /submit   {"nick","urls"} -> {"ok": true, "update_key": "..."}
+                                      （请求头 X-WT-Token = 一次性 token；发长期 update_key）
+    POST /update   {"nick","urls"} -> {"ok": true}
+                                      （请求头 X-WT-Update-Key = /submit 发的长期凭证）
     POST /withdraw {"nick"}        -> {"ok": true}   （请求头 X-WT-Token = 一次性 token）
 
-一次性 token：5 分钟有效，用一次即废（消费掉就删）。数据落盘 users/<nick>.json；
-超过 STALE 秒没心跳的会被清掉。
+一次性 token：5 分钟有效，用一次即废（消费掉就删）——只用来限制「首次上传」。
+上传成功后发一个长期有效的 update_key，之后的动态更新（改地址/续心跳）都用它，
+不再消耗一次性 token。数据落盘 users/<nick>.json；超过 STALE 秒没心跳的会被清掉。
 """
 import json
 import os
@@ -109,12 +113,22 @@ def _list_users():
     return users
 
 
-def _write_user(nick, urls):
+def _read_user(nick):
+    try:
+        with open(os.path.join(USER_DIR, nick + ".json"), encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:                        # noqa: BLE001
+        return None
+
+
+def _write_user(nick, urls, ukey=""):
     os.makedirs(USER_DIR, exist_ok=True)
+    old = _read_user(nick) or {}
     p = os.path.join(USER_DIR, nick + ".json")
     tmp = p + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
-        json.dump({"nick": nick, "urls": urls, "ts": int(time.time())}, f, ensure_ascii=False)
+        json.dump({"nick": nick, "urls": urls, "ts": int(time.time()),
+                   "ukey": ukey or old.get("ukey", "")}, f, ensure_ascii=False)
     os.replace(tmp, p)
 
 
@@ -186,10 +200,28 @@ class Handler(BaseHTTPRequestHandler):
                 tok, exp = _issue_token()
             return self._send(200, {"token": tok, "exp": exp, "ttl": TOKEN_TTL})
 
-        if p not in ("/submit", "/withdraw"):
+        if p not in ("/submit", "/withdraw", "/update"):
             return self._send(404, {"error": "not found"})
 
-        # ── 一次性 token：用一次就废 ──
+        # ── 长期更新凭证：上传后的动态更新（改地址/续心跳）长期有效，不消耗一次性 token ──
+        if p == "/update":
+            if not isinstance(data, dict):
+                return self._send(400, {"error": "bad json"})
+            nick = _clean_nick(data.get("nick"))
+            uk = self.headers.get("X-WT-Update-Key", "")
+            if not nick or not uk:
+                return self._send(401, {"error": "bad update key"})
+            with _lock:
+                cur = _read_user(nick)
+                if not cur or not cur.get("ukey") or cur.get("ukey") != uk:
+                    return self._send(401, {"error": "bad update key"})
+                urls = _urls_ok(data.get("urls"))
+                if not urls:
+                    return self._send(400, {"error": "bad urls"})
+                _write_user(nick, urls, ukey=uk)
+            return self._send(200, {"ok": True})
+
+        # ── 一次性 token：用一次就废（只限上传入口）──
         with _lock:
             ok_tok = _peek_token(self.headers.get("X-WT-Token", ""))
         if not ok_tok:
@@ -210,8 +242,9 @@ class Handler(BaseHTTPRequestHandler):
             if len(_list_users()) > MAX_USERS and not os.path.exists(
                     os.path.join(USER_DIR, nick + ".json")):
                 return self._send(429, {"error": "too many users"})
-            _write_user(nick, urls)
-        self._send(200, {"ok": True})
+            ukey = secrets.token_urlsafe(24)
+            _write_user(nick, urls, ukey=ukey)
+        self._send(200, {"ok": True, "update_key": ukey})
 
 
 def main():

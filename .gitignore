@@ -24,3 +24,4 @@ __pycache__/
 config.local.yaml
 # dispatch.py 上传用的临时文件
 _dispatch_url.json
+dispatch_state.json
