@@ -87,6 +87,8 @@ class BombsiteTracker(threading.Thread):
         self.mode = str(cfg.get("target_mode", "index")).lower()
         self.index = max(1, int(cfg.get("target_index", 1)))
         self.manual = 0          # 0 = 自动；>0 = 手动选中的候选序号（按距离，1 = 最近）
+        self.manual_on = bool(cfg.get("manual_target", False))
+        # 手动选择开关：关闭时完全沿用自动逻辑（兴趣点优先 / 最近）
         self._order: list[str] = []   # 最近一次样本按距离排好的候选类型
         self.count = 0
         self.bomb_kind = ballistics.resolve(str(cfg.get("bomb_kind", "FAB-500")))
@@ -108,6 +110,12 @@ class BombsiteTracker(threading.Thread):
         self.index = self.index % n + 1
         return self.index
 
+    def set_manual_on(self, on: bool) -> None:
+        """手机页开关：开 = 允许手动选目标；关 = 回到自动逻辑并清掉手选。"""
+        self.manual_on = bool(on)
+        if not self.manual_on:
+            self.manual = 0
+
     def step_target(self, delta: int):
         """手动加减目标：状态 0=自动，1..N=按距离排序的候选序号，加减均循环。
 
@@ -116,9 +124,10 @@ class BombsiteTracker(threading.Thread):
         返回 (序号, 候选数, 类型中文名)；序号 0 表示自动。
         """
         n = self.count
-        if n <= 0:
-            self.manual = 0
-            return 0, 0, ""
+        if not self.manual_on or n <= 0:
+            if n <= 0:
+                self.manual = 0
+            return 0, n, ""
         step = 1 if delta >= 0 else -1
         nxt = (self.manual + step) % (n + 1)
         self.manual = nxt
@@ -256,7 +265,7 @@ class BombsiteTracker(threading.Thread):
             by_d = sorted(targets, key=lambda t: math.hypot(t["x"] - px, t["y"] - py))
             self._order = [t["type"] for t in by_d]
             pois = [t for t in targets if t["type"] == "point_of_interest"]
-            if self.manual and by_d:
+            if self.manual_on and self.manual and by_d:
                 mi = (self.manual - 1) % len(by_d)
                 pick, idx, how, cnt = by_d[mi], mi + 1, "manual", len(by_d)
             elif pois:

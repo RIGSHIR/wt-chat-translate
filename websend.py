@@ -182,7 +182,8 @@ async function loadSwitches(){
             body:JSON.stringify({name:it.name,on:cb.checked,token:token})});
           const jj=await rr.json();
           if(!jj.ok){ cb.checked=!cb.checked; st.textContent='开关失败：'+jj.msg; }
-          else { st.textContent=it.label+'：'+(jj.on?'开':'关'); st.style.color='#7fd3a0'; }
+          else { it.on=cb.checked; syncDepends();
+                 st.textContent=it.label+'：'+(jj.on?'开':'关'); st.style.color='#7fd3a0'; }
         }catch(e){ cb.checked=!cb.checked; st.textContent='开关错误'; }
         cb.disabled=false;
       });
@@ -257,6 +258,12 @@ async function loadActions(){
   }catch(e){}
 }
 const stpBox=document.getElementById('steppers');
+function syncDepends(){
+  document.querySelectorAll('#steppers .sw[data-dep]').forEach(w=>{
+    const it=swList.find(x=>x.name===w.dataset.dep);
+    w.style.display=(it&&it.on)?'':'none';
+  });
+}
 async function loadSteppers(){
   try{
     const r=await fetch('/ctl?t='+Date.now(),{cache:'no-store'});
@@ -265,6 +272,7 @@ async function loadSteppers(){
     stpBox.innerHTML='';
     arr.forEach(s=>{
       const w=document.createElement('div'); w.className='sw';
+      if(s.depends) w.dataset.dep=s.depends;
       const lbl=document.createElement('span'); lbl.className='lbl'; lbl.textContent=s.label;
       const ctl=document.createElement('div'); ctl.className='stp';
       const minus=document.createElement('button'); minus.className='stbtn'; minus.textContent='−';
@@ -290,9 +298,9 @@ async function loadSteppers(){
     });
   }catch(e){}
 }
-loadSwitches();
+loadSwitches().then(syncDepends);
 loadChoices();
-loadSteppers();
+loadSteppers().then(syncDepends);
 loadActions();
 loadLang();
 </script></body></html>
@@ -471,7 +479,8 @@ class _Handler(BaseHTTPRequestHandler):
                      for k, v in self.server.choices.items()]
             acts = [{"name": k, "label": v[0]}
                     for k, v in self.server.actions.items()]
-            steps = [{"name": k, "label": v[0], "text": str(v[1]())}
+            steps = [{"name": k, "label": v[0], "text": str(v[1]()),
+                      "depends": v[3] if len(v) > 3 else ""}
                      for k, v in self.server.steppers.items()]
             self._json({"ok": True, "items": items, "choices": picks,
                         "actions": acts, "steppers": steps})
@@ -655,9 +664,11 @@ class WebSender:
         """注册一个按钮：点一下执行 callback，返回值显示在状态栏。"""
         self.actions[name] = (label, callback)
 
-    def register_stepper(self, name: str, label: str, getter, step_cb) -> None:
-        """注册一个加减器：getter() 返回显示文本；step_cb(+1/-1) 执行一步并返回提示。"""
-        self.steppers[name] = (label, getter, step_cb)
+    def register_stepper(self, name: str, label: str, getter, step_cb,
+                         depends: str = "") -> None:
+        """注册一个加减器：getter() 返回显示文本；step_cb(+1/-1) 执行一步并返回提示。
+        depends 填另一个开关的 name 时，该开关关闭则页面隐藏这个加减器。"""
+        self.steppers[name] = (label, getter, step_cb, depends)
 
     def stop(self) -> None:
         if self.srv:

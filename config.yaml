@@ -115,6 +115,8 @@ bombsite:
                          #   index   = 按地图顺序对应游戏「轰炸任务目标 N」
                          # 有 point_of_interest 时无论哪种都只用它
   target_index: 1        # 仅 target_mode=index 时生效；Ctrl+F10 循环切换
+  manual_target: false   # 手机页「手动选择轰炸目标」开关的初始状态；
+                         # 关 = 沿用自动逻辑（兴趣点优先 / 最近），开 = 用加减器手选
   align_tolerance: 0.2   # 偏角小于多少度算「已对准」
   bar_range: 5           # 角度横条半量程（±5°）
 

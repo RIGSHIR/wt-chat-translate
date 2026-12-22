@@ -215,6 +215,9 @@ def main() -> int:
             dt.start()
 
             def _next_target(delta: int = 1) -> str:
+                if not dt.manual_on:
+                    print("[轰炸] 切换目标：手动选择已关闭", flush=True)
+                    return "手动选择目标已关闭（先打开开关）"
                 i, n, typ = dt.step_target(delta)
                 if n <= 0:
                     print("[轰炸] 切换目标：当前没有候选目标", flush=True)
@@ -226,6 +229,8 @@ def main() -> int:
                 return f"轰炸目标 {i}/{n}：{typ}"
 
             def _target_text() -> str:
+                if not dt.manual_on:
+                    return "关"
                 if dt.count <= 0:
                     return "无目标"
                 return f"{dt.manual}/{dt.count}" if dt.manual else "自动"
@@ -317,8 +322,16 @@ def main() -> int:
                 except Exception as e:     # noqa: BLE001
                     print(f"[轰炸点] 弹种选择器注册失败：{e}")
                 try:
+                    def _set_manual(on: bool) -> None:
+                        dt.set_manual_on(on)
+                        print(f"[轰炸] 手动选择目标 {'开' if on else '关（自动）'}",
+                              flush=True)
+
+                    web.register("mtarget", "手动选择轰炸目标",
+                                 lambda: dt.manual_on, _set_manual)
                     web.register_stepper("btarget", "轰炸目标",
-                                         _target_text, _next_target)
+                                         _target_text, _next_target,
+                                         depends="mtarget")
                 except Exception as e:     # noqa: BLE001
                     print(f"[轰炸点] 切换目标控件注册失败：{e}")
             if climb_win is not None and climb_ctl is not None:
