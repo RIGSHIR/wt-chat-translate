@@ -47,6 +47,7 @@ class Dispatcher(threading.Thread):
         # 长期更新凭证：/submit 拿到后存盘，之后的动态更新都用它，不再消耗一次性 token
         self.state_path = HERE / "dispatch_state.json"
         self.ukey = ""
+        self._last_warn = ""
         self._load_state()
 
     def _load_state(self) -> None:
@@ -126,6 +127,12 @@ class Dispatcher(threading.Thread):
             self.on_log(f"[分发] 请求失败: {e}")
             return 0, None
 
+    def _warn(self, msg: str) -> None:
+        """同一个错误只打一次，避免每 30 秒刷屏。"""
+        if msg != self._last_warn:
+            self._last_warn = msg
+            self.on_log(msg)
+
     def _publish_http(self, urls: list[str]) -> bool:
         """多人模式：首次上传要一次性 token；拿到 update_key 后动态更新长期有效。"""
         api = str(self.cfg.get("api_base", "")).rstrip("/")
@@ -134,27 +141,43 @@ class Dispatcher(threading.Thread):
         payload = {"nick": self.nick, "urls": urls}
         # 1) 已有长期更新凭证：直接动态更新（改地址/续心跳），不消耗一次性 token
         if self.ukey:
-            code, _ = self._http_post(api + "/update", payload,
+            code, j = self._http_post(api + "/update", payload,
                                       {"X-WT-Update-Key": self.ukey})
             if code == 200:
+                self._last_warn = ""
                 return True
             if code != 401:                   # 网络/服务端错误：下轮重试，凭证保留
+                if code:
+                    self._warn(f"[分发] 更新地址被拒 HTTP {code}: "
+                               f"{(j or {}).get('error', '')}")
                 return False
             self.ukey = ""                    # 凭证失效（被顶掉/服务器清了）→ 重新走许可
             self._save_state()
         # 2) 首次上传：用长期凭证换一次性 token → /submit，拿回 update_key
         key = str(self.cfg.get("api_key") or self.cfg.get("submit_token") or "")
         if not key:
+            self._warn("[分发] 未配置 dispatch.api_key，无法上传地址")
             return False
         code, j = self._http_post(api + "/token", {}, {"X-WT-Key": key})
         tok = (j or {}).get("token") if code == 200 else None
         if not tok:
+            if code == 401:
+                self._warn("[分发] api_key 被云端拒绝（401 bad key）——"
+                           "注意它和手机页的 web.token（PIN）不是同一个，"
+                           "是服务器 /opt/wt-registry/token 里那串")
+            elif code:
+                self._warn(f"[分发] 领 token 失败 HTTP {code}: "
+                           f"{(j or {}).get('error', '')}")
             return False
         code, r = self._http_post(api + "/submit", payload, {"X-WT-Token": tok})
         if code == 200 and r and r.get("update_key"):
             self.ukey = str(r["update_key"])
             self._save_state()
+            self._last_warn = ""
             return True
+        if code:
+            self._warn(f"[分发] 提交地址失败 HTTP {code}: "
+                       f"{(r or {}).get('error', '')}")
         return False
 
     def _publish_scp(self, urls: list[str]) -> bool:

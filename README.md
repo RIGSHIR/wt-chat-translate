@@ -544,6 +544,8 @@ Vy 最高的桶即最佳爬升速度区间。
 | 电脑改用手机热点后手机连不上 | 曾把启动时的旧地址发出去（已修） | 看日志里的 `[分发] 地址已更新`；入口页 30 秒内自动跟上 |
 | 入口页显示离线但其实在线 | 云端 API 不通 / 心跳被拒 | 看日志 `[分发] 上传失败`；下一轮心跳会重试；确认 `submit_token` 一致 |
 | 自己的名字没出现在入口页 | `dispatch.enabled` 关着，或 `nick`/`api_base` 没填 | 在自己 config 里打开 enabled 并填好（见「网址分发」） |
+| 日志 `api_key 被云端拒绝（401 bad key）` | `dispatch.api_key` 填错——别把手机页的 `web.token`（PIN）当成它 | 向管理员要服务器 `/opt/wt-registry/token` 里那串 24 位凭证 |
+| 手工 curl 报 `token invalid or expired` | 一次性 token 5 分钟过期或已用过（正常，客户端会自动重领） | 重调 `/token` 拿新的；不用手填一次性 token |
 | 手机显示 PIN 不正确 | 服务重启换了随机 PIN | 看启动日志里的 `[手机] PIN = `；想固定就填 `web.token` |
 | 服务在跑但没反应 | 游标卡住 | 已修复：15 秒无消息自动重对齐 |
 | 译文带解释 | 模型不听话 | 换模型或调低 `temperature` |
