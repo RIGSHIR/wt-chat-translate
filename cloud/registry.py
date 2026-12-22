@@ -18,10 +18,11 @@
 不再消耗一次性 token。数据落盘 users/<nick>.json；超过 STALE 秒没心跳的会被清掉。
 
 长期凭证有两类（都放在 X-WT-Key 里）：
-  - 主凭证：同目录 token 文件（管理员自己用）
+  - 主凭证：同目录 token 文件（管理员自己用，长期有效）
   - 个人 token：`registry.py issue <备注>` 签发，存在 keys.json；
-    发给申请的人当 dispatch.api_key 用；`registry.py revoke <token>` 可随时撤销，
-    撤销时连带删掉用这个 token 注册的 user（其 update_key 随之失效）。
+    签发后 KEY_TTL（5 分钟）内必须完成首次注册，逾期失效；
+    每个 token 只能注册一次（/submit 成功即标 used）；
+    `registry.py revoke <token>` 可随时撤销，撤销时连带删掉用这个 token 注册的 user。
 """
 import hashlib
 import json
@@ -43,6 +44,7 @@ STALE = 86400          # 一天没心跳就从磁盘清掉
 MAX_USERS = 200
 MAX_URLS = 8
 TOKEN_TTL = 300        # 一次性上传 token 的有效期（秒）
+KEY_TTL = 300          # 个人 token 从签发起算的注册窗口（秒），逾期失效
 
 _lock = threading.Lock()
 _tokens = {}           # 一次性 token -> (过期时间戳, 领它时的 key_id)
@@ -75,14 +77,25 @@ def _save_keys(keys):
     os.replace(tmp, KEYS_FILE)
 
 
+def _key_state(meta, now=None):
+    """个人 token 的状态：active / used / expired。"""
+    now = time.time() if now is None else now
+    if meta.get("used"):
+        return "used"
+    if now > float(meta.get("ts", 0)) + KEY_TTL:
+        return "expired"
+    return "active"
+
+
 def _key_id(k):
-    """长期凭证 -> 标记 id；无效凭证返回空串。主凭证与签发的个人 token 都认。"""
+    """长期凭证 -> 标记 id；无效/过期/已用的个人 token 返回空串。"""
     if not k:
         return ""
     m = _master_key()
     if m and k == m:
         return "master"
-    if k in _load_keys():
+    meta = _load_keys().get(k)
+    if meta and _key_state(meta) == "active":
         return "k-" + hashlib.sha256(k.encode()).hexdigest()[:10]
     return ""
 
@@ -92,9 +105,23 @@ def _issue_key(note):
     tok = "wt_" + secrets.token_urlsafe(15)
     while tok in keys:
         tok = "wt_" + secrets.token_urlsafe(15)
-    keys[tok] = {"note": str(note or "")[:60], "ts": int(time.time())}
+    keys[tok] = {"note": str(note or "")[:60], "ts": int(time.time()), "used": 0}
     _save_keys(keys)
     return tok
+
+
+def _mark_key_used(tok, nick=""):
+    """注册成功后把个人 token 标为已用（只能注册一次）。"""
+    keys = _load_keys()
+    meta = keys.get(tok)
+    if not meta:
+        return False
+    meta["used"] = 1
+    meta["used_at"] = int(time.time())
+    if nick:
+        meta["nick"] = nick
+    _save_keys(keys)
+    return True
 
 
 def _revoke_key(tok):
@@ -129,22 +156,22 @@ def _revoke_key(tok):
 
 def _peek_token(tok):
     """校验一次性 token 是否有效；不管结果，都把它消费掉（一次即废）。
-    返回 (是否有效, 领取它时用的 key_id)。"""
+    返回 (是否有效, 领取它时用的 key_id, 领取它的长期凭证原文)。"""
     now = time.time()
     item = _tokens.pop(tok, None)
     for k in [k for k, v in _tokens.items() if v[0] <= now]:
         _tokens.pop(k, None)
     if item is None:
-        return False, ""
-    return item[0] > now, item[1]
+        return False, "", ""
+    return item[0] > now, item[1], item[2]
 
 
-def _issue_token(key_id=""):
+def _issue_token(key_id="", key_raw=""):
     now = time.time()
     for k in [k for k, v in _tokens.items() if v[0] <= now]:
         _tokens.pop(k, None)
     tok = secrets.token_urlsafe(18)
-    _tokens[tok] = (now + TOKEN_TTL, key_id)
+    _tokens[tok] = (now + TOKEN_TTL, key_id, key_raw)
     return tok, int(now + TOKEN_TTL)
 
 
@@ -277,11 +304,16 @@ class Handler(BaseHTTPRequestHandler):
 
         # ── 领一次性 token：用长期凭证换（主凭证或签发的个人 token 都行）──
         if p == "/token":
-            kid = _key_id(self.headers.get("X-WT-Key", "").strip())
+            k = self.headers.get("X-WT-Key", "").strip()
+            kid = _key_id(k)
             if not kid:
+                meta = _load_keys().get(k)
+                if meta:
+                    # 个人信息：区分过期/已用，方便对方看到原因
+                    return self._send(401, {"error": "token expired or used"})
                 return self._send(401, {"error": "bad key"})
             with _lock:
-                tok, exp = _issue_token(kid)
+                tok, exp = _issue_token(kid, k)
             return self._send(200, {"token": tok, "exp": exp, "ttl": TOKEN_TTL})
 
         if p not in ("/submit", "/withdraw", "/update"):
@@ -307,7 +339,7 @@ class Handler(BaseHTTPRequestHandler):
 
         # ── 一次性 token：用一次就废（只限上传入口）──
         with _lock:
-            ok_tok, kid = _peek_token(self.headers.get("X-WT-Token", ""))
+            ok_tok, kid, key_raw = _peek_token(self.headers.get("X-WT-Token", ""))
         if not ok_tok:
             return self._send(401, {"error": "token invalid or expired"})
 
@@ -320,6 +352,11 @@ class Handler(BaseHTTPRequestHandler):
             if p == "/withdraw":
                 _remove_user(nick)
                 return self._send(200, {"ok": True})
+            # 个人 token：/submit 时再查一次——过期（签发超 5 分钟）或已用过都拒
+            if kid.startswith("k-"):
+                meta = _load_keys().get(key_raw)
+                if not meta or _key_state(meta) != "active":
+                    return self._send(401, {"error": "token expired or used"})
             urls = _urls_ok(data.get("urls"))
             if not urls:
                 return self._send(400, {"error": "bad urls"})
@@ -328,6 +365,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(429, {"error": "too many users"})
             ukey = secrets.token_urlsafe(24)
             _write_user(nick, urls, ukey=ukey, key_id=kid)
+            if kid.startswith("k-"):
+                _mark_key_used(key_raw, nick)     # 用一次即废
         self._send(200, {"ok": True, "update_key": ukey})
 
 
@@ -339,15 +378,20 @@ def _cli(argv):
         tok = _issue_key(note)
         print("已签发个人 token（备注：%s）" % (note or "-"))
         print(tok)
+        print("5 分钟内必须完成注册（%d 秒），且只能注册一次。" % KEY_TTL)
         print("让对方填进 config.local.yaml 的 dispatch.api_key")
         return 0
     if cmd == "list":
         keys = _load_keys()
         if not keys:
             print("（没有签发的个人 token）")
+        now = time.time()
         for tok, meta in keys.items():
-            print("%s  %-16s  %s" % (
-                tok, meta.get("note", ""),
+            st = {"active": "有效", "used": "已用", "expired": "已过期"}.get(
+                _key_state(meta, now), "?")
+            extra = (" → %s" % meta.get("nick")) if meta.get("nick") else ""
+            print("%s  %-14s  %-4s%s  %s" % (
+                tok, meta.get("note", ""), st, extra,
                 time.strftime("%Y-%m-%d %H:%M", time.localtime(meta.get("ts", 0)))))
         return 0
     if cmd == "revoke":

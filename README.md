@@ -308,9 +308,14 @@ New-NetFirewallRule -DisplayName "wt-chat-translate-8765" `
   ```
 
 - 对方把收到的 token 填进自己的 `dispatch.api_key`，和主凭证用法完全一样；
+- **签发后 5 分钟内必须完成注册**（`/token` → `/submit`），过期作废；
+- **每个 token 只能注册一次**：`/submit` 成功后立即标为已用，再拿来 `/token` 会返回
+  401 `token expired or used`；之后的 30 秒心跳用注册时发的 `update_key`，不再消耗 token；
+- `list` 会标出状态：有效 / 已用（→昵称）/ 已过期；
 - 撤销立刻生效：之后 `/token` 返回 401，已注册的 `update_key` 也一起失效；
 - 主凭证（`/opt/wt-registry/token`，不是 `wt_` 开头）只给自己用，不要外发；
 - 签发的 token 存在 `/opt/wt-registry/keys.json`，与仓库无关。
+- 若对方 24 小时没心跳被清掉用户记录，旧 token 也不会复活（已用）；需重新申请一个。
 
 在 `config.local.yaml` 里填（个人配置，不进版本库）：
 

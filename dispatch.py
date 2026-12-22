@@ -162,9 +162,14 @@ class Dispatcher(threading.Thread):
         tok = (j or {}).get("token") if code == 200 else None
         if not tok:
             if code == 401:
-                self._warn("[分发] api_key 被云端拒绝（401 bad key）——"
-                           "注意它和手机页的 web.token（PIN）不是同一个，"
-                           "是服务器 /opt/wt-registry/token 里那串")
+                err = (j or {}).get("error", "bad key")
+                if err == "token expired or used":
+                    self._warn("[分发] 个人 token 已过期或已用过"
+                               "（401 token expired or used）——向管理员要一个新的")
+                else:
+                    self._warn("[分发] api_key 被云端拒绝（401 bad key）——"
+                               "注意它和手机页的 web.token（PIN）不是同一个，"
+                               "是服务器 /opt/wt-registry/token 里那串")
             elif code:
                 self._warn(f"[分发] 领 token 失败 HTTP {code}: "
                            f"{(j or {}).get('error', '')}")
