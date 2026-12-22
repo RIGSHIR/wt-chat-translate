@@ -4,7 +4,7 @@
 
 不注入 DLL、不读游戏内存、不改游戏文件——只读游戏自带的本地接口 `127.0.0.1:8111`。
 
-> 云端地址分发（手机入口页 http://47.93.148.142/wt/）上传地址需要 `api_key`：**获取 token 联系 QQ：2683282332**。
+> 云端地址分发（手机入口页 http://47.93.148.142/wt/）上传地址需要 `api_key`（个人 token）：**获取 token 联系 QQ：2683282332**。
 
 ```
 ┌──────────────────┐   只读 HTTP     ┌──────────────┐   云端    ┌────────────┐
@@ -45,7 +45,7 @@
    - 「需要最佳爬升速度提示吗？」（需自己在不同速度各爬一段才会收敛）
    - 「需要用手机网页输入中文发话吗？」（需同 Wi-Fi + 防火墙放行）
    - 「需要把手机入口地址托管到云服务器吗？」（公用入口 http://47.93.148.142/wt/，
-     需向 QQ 2683282332 申请 `api_key`，配置写进 `config.local.yaml`）
+     需向 QQ 2683282332 申请个人 token 当 `api_key`，配置写进 `config.local.yaml`）
 2. 用户说不要的，**保持默认关闭**，不要去改。
 3. 用户要的，只改那一项；改完重启服务验证日志。
 4. **不要**把密钥写进 `config.yaml`（用环境变量，见第 3 节）。
@@ -295,6 +295,23 @@ New-NetFirewallRule -DisplayName "wt-chat-translate-8765" `
 
 > 想接入这个入口页、要 `api_key`（长期凭证）→ **联系 QQ：2683282332**。
 
+#### 个人 token（申请制）
+
+每个人发一个专属 token，凭它注册地址；不用把主凭证发给别人。
+
+- 管理员签发（在云服务器上，一条命令）：
+
+  ```bash
+  python3 /opt/wt-registry/registry.py issue 张三      # 打印一个 wt_ 开头的 token
+  python3 /opt/wt-registry/registry.py list            # 已签发的全部 token
+  python3 /opt/wt-registry/registry.py revoke <token>  # 撤销，并删掉用它注册的用户
+  ```
+
+- 对方把收到的 token 填进自己的 `dispatch.api_key`，和主凭证用法完全一样；
+- 撤销立刻生效：之后 `/token` 返回 401，已注册的 `update_key` 也一起失效；
+- 主凭证（`/opt/wt-registry/token`，不是 `wt_` 开头）只给自己用，不要外发；
+- 签发的 token 存在 `/opt/wt-registry/keys.json`，与仓库无关。
+
 在 `config.local.yaml` 里填（个人配置，不进版本库）：
 
 ```yaml
@@ -303,7 +320,7 @@ dispatch:
   mode: "http"
   nick: "你的昵称"                        # 入口页上显示的名字，留空用电脑名
   api_base: "http://47.93.148.142/wt/api"
-  api_key: "<联系 QQ 2683282332 获取>"    # 长期凭证，别写到公开仓库
+  api_key: "wt_xxxxxxxxxxxxxxxx"          # 管理员发给你的个人 token（或联系 QQ 获取）
 ```
 
 - 云端 = nginx 静态页 + 注册表 API（`cloud/registry.py`，只听 127.0.0.1:8123，
