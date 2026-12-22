@@ -49,7 +49,7 @@ COLOR_HIT = "#9CFF9C"
 
 # 目标类型中文名（手机页 / 日志用）
 TYPE_CN = {"point_of_interest": "兴趣点", "airfield": "机场",
-           "bombing_point": "轰炸点"}
+           "bombing_point": "战区"}
 
 
 def clock_text(ang: float) -> str:
@@ -415,6 +415,12 @@ class BombsiteWindow:
                 lead = f"[{tgt['index']}]"
             self.cv.create_text(pad, r1, anchor="w", fill=col, font=self._font,
                                 text=f"{lead}{arrow} {txt}")
+            # 编号下面：目标类型（战区 / 机场）
+            typ_txt = TYPE_CN.get(str(tgt.get("name") or ""), "")
+            if typ_txt:
+                self.cv.create_text(pad, int(38 * s), anchor="w",
+                                    fill=COLOR_IDLE, font=self._small,
+                                    text=typ_txt)
             # 角度条
             cx = self.w // 2
             half = int(46 * s)
