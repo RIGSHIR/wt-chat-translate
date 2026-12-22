@@ -214,8 +214,8 @@ def main() -> int:
             dt = dropcalc.BombsiteTracker(dc, _on_sample)
             dt.start()
 
-            def _next_target() -> str:
-                i, n, typ = dt.next_target()
+            def _next_target(delta: int = 1) -> str:
+                i, n, typ = dt.step_target(delta)
                 if n <= 0:
                     print("[轰炸] 切换目标：当前没有候选目标", flush=True)
                     return "当前没有候选目标"
@@ -224,6 +224,11 @@ def main() -> int:
                     return f"轰炸目标：自动（共 {n} 个）"
                 print(f"[轰炸] 切换目标 {i}/{n}（{typ}）", flush=True)
                 return f"轰炸目标 {i}/{n}：{typ}"
+
+            def _target_text() -> str:
+                if dt.count <= 0:
+                    return "无目标"
+                return f"{dt.manual}/{dt.count}" if dt.manual else "自动"
 
             overlay.on_cycle_target = _next_target
             _vis = bool(dc.get("visible", False))
@@ -312,9 +317,10 @@ def main() -> int:
                 except Exception as e:     # noqa: BLE001
                     print(f"[轰炸点] 弹种选择器注册失败：{e}")
                 try:
-                    web.register_action("nexttarget", "切换轰炸目标", _next_target)
+                    web.register_stepper("btarget", "轰炸目标",
+                                         _target_text, _next_target)
                 except Exception as e:     # noqa: BLE001
-                    print(f"[轰炸点] 切换目标按钮注册失败：{e}")
+                    print(f"[轰炸点] 切换目标控件注册失败：{e}")
             if climb_win is not None and climb_ctl is not None:
                 web.register("climb", "最佳爬升速度",
                              lambda: climb_win.visible, climb_ctl)

@@ -63,6 +63,11 @@ button:disabled{background:#3a3a3a;color:#777}
 .actbtn{width:100%;padding:14px;font-size:16px;font-weight:600;color:#d6f5e4;
   background:#24463a;border:1px solid #7fd3a0;border-radius:10px;margin-top:8px}
 .actbtn:disabled{opacity:.5}
+.stp{display:flex;align-items:center;gap:10px}
+.stbtn{width:42px;height:34px;padding:0;font-size:22px;font-weight:700;line-height:1;
+  border-radius:8px;background:#1f2f28;border:1px solid #3d6b57;color:#d6f5e4}
+.stbtn:disabled{opacity:.4}
+.stval{min-width:64px;text-align:center;font-size:17px;color:#d6f5e4;font-weight:600}
 .sw input:checked + .track::after{transform:translateX(20px);background:#7fd3a0}
 .pin input{width:100%;padding:10px;font-size:16px;background:#1a1a1a;color:#fff;
   border:1px solid #333;border-radius:8px;outline:none}
@@ -77,6 +82,7 @@ button:disabled{background:#3a3a3a;color:#777}
 <div class="status" id="st"></div>
 <div class="switches" id="switches"></div>
 <div class="switches" id="choices"></div>
+<div class="switches" id="steppers"></div>
 <div class="switches" id="actions"></div>
 <div class="log" id="log"></div>
 <script>
@@ -250,8 +256,43 @@ async function loadActions(){
     });
   }catch(e){}
 }
+const stpBox=document.getElementById('steppers');
+async function loadSteppers(){
+  try{
+    const r=await fetch('/ctl?t='+Date.now(),{cache:'no-store'});
+    const j=await r.json();
+    const arr=j.steppers||[];
+    stpBox.innerHTML='';
+    arr.forEach(s=>{
+      const w=document.createElement('div'); w.className='sw';
+      const lbl=document.createElement('span'); lbl.className='lbl'; lbl.textContent=s.label;
+      const ctl=document.createElement('div'); ctl.className='stp';
+      const minus=document.createElement('button'); minus.className='stbtn'; minus.textContent='−';
+      const val=document.createElement('span'); val.className='stval'; val.textContent=s.text;
+      const plus=document.createElement('button'); plus.className='stbtn'; plus.textContent='+';
+      ctl.appendChild(minus); ctl.appendChild(val); ctl.appendChild(plus);
+      w.appendChild(lbl); w.appendChild(ctl);
+      const step=async(d)=>{
+        minus.disabled=plus.disabled=true;
+        try{
+          const rr=await fetch('/ctl',{method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({name:s.name,step:d,token:token})});
+          const jj=await rr.json();
+          if(jj.ok){ val.textContent=jj.text;
+            st.textContent=jj.msg||(s.label+'：'+jj.text); st.style.color='#7fd3a0'; }
+          else{ st.textContent='失败：'+jj.msg; st.style.color='#ff8a6b'; }
+        }catch(e){ st.textContent='网络错误'; st.style.color='#ff8a6b'; }
+        minus.disabled=plus.disabled=false;
+      };
+      minus.onclick=()=>step(-1);
+      plus.onclick=()=>step(1);
+      stpBox.appendChild(w);
+    });
+  }catch(e){}
+}
 loadSwitches();
 loadChoices();
+loadSteppers();
 loadActions();
 loadLang();
 </script></body></html>
@@ -394,6 +435,7 @@ class _Server(ThreadingHTTPServer):
     controls: dict = {}          # name -> (label, getter, setter)  布尔开关
     choices: dict = {}           # name -> (label, options, getter, setter)  单选
     actions: dict = {}           # name -> (label, callback)  按钮（执行动作）
+    steppers: dict = {}          # name -> (label, getter, step_cb)  加减器
     _lock = threading.Lock()
 
 
@@ -429,8 +471,10 @@ class _Handler(BaseHTTPRequestHandler):
                      for k, v in self.server.choices.items()]
             acts = [{"name": k, "label": v[0]}
                     for k, v in self.server.actions.items()]
+            steps = [{"name": k, "label": v[0], "text": str(v[1]())}
+                     for k, v in self.server.steppers.items()]
             self._json({"ok": True, "items": items, "choices": picks,
-                        "actions": acts})
+                        "actions": acts, "steppers": steps})
         else:
             self._json({"ok": False, "msg": "not found"}, 404)
 
@@ -464,6 +508,23 @@ class _Handler(BaseHTTPRequestHandler):
                     self._json({"ok": False, "msg": f"设置失败：{e}"}, 500)
                     return
                 self._json({"ok": True, "value": val})
+                return
+            stp = self.server.steppers.get(name)
+            if stp:
+                try:
+                    delta = int(body.get("step", 0))
+                except Exception:            # noqa: BLE001
+                    delta = 0
+                if delta not in (1, -1):
+                    self._json({"ok": False, "msg": "step 必须是 1 或 -1"}, 400)
+                    return
+                try:
+                    msg = stp[2](delta)
+                    text = str(stp[1]())
+                except Exception as e:       # noqa: BLE001
+                    self._json({"ok": False, "msg": f"执行失败：{e}"}, 500)
+                    return
+                self._json({"ok": True, "text": text, "msg": str(msg or "")})
                 return
             act = self.server.actions.get(name)
             if act:
@@ -508,6 +569,7 @@ class WebSender:
         self.controls: dict[str, tuple] = {}
         self.choices: dict[str, tuple] = {}
         self.actions: dict[str, tuple] = {}
+        self.steppers: dict[str, tuple] = {}
         self.srv: _Server | None = None
         self.thread: threading.Thread | None = None
         self.public_url: str | None = None
@@ -566,6 +628,7 @@ class WebSender:
         srv.controls = self.controls
         srv.choices = self.choices
         srv.actions = self.actions
+        srv.steppers = self.steppers
         self.srv = srv
         self.thread = threading.Thread(target=srv.serve_forever, daemon=True,
                                        name="websend")
@@ -591,6 +654,10 @@ class WebSender:
     def register_action(self, name: str, label: str, callback) -> None:
         """注册一个按钮：点一下执行 callback，返回值显示在状态栏。"""
         self.actions[name] = (label, callback)
+
+    def register_stepper(self, name: str, label: str, getter, step_cb) -> None:
+        """注册一个加减器：getter() 返回显示文本；step_cb(+1/-1) 执行一步并返回提示。"""
+        self.steppers[name] = (label, getter, step_cb)
 
     def stop(self) -> None:
         if self.srv:

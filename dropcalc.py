@@ -108,19 +108,19 @@ class BombsiteTracker(threading.Thread):
         self.index = self.index % n + 1
         return self.index
 
-    def next_target(self):
-        """手动切换目标：自动(0) → 1 → 2 → … → N → 自动。
+    def step_target(self, delta: int):
+        """手动加减目标：状态 0=自动，1..N=按距离排序的候选序号，加减均循环。
 
         候选是以本机为圆心、按距离排序的全部目标（兴趣点/机场/轰炸点都算）。
-        返回 (序号, 候选数, 类型中文名)；序号 0 表示回到自动。
+        delta > 0 向后（0→1→…→N→0），delta < 0 向前（0→N→…→1→0）。
+        返回 (序号, 候选数, 类型中文名)；序号 0 表示自动。
         """
         n = self.count
         if n <= 0:
             self.manual = 0
             return 0, 0, ""
-        nxt = self.manual + 1
-        if nxt > n:
-            nxt = 0
+        step = 1 if delta >= 0 else -1
+        nxt = (self.manual + step) % (n + 1)
         self.manual = nxt
         self._buf.clear()             # 换目标了，平滑缓冲不能拖旧方向
         if not nxt:
@@ -128,6 +128,10 @@ class BombsiteTracker(threading.Thread):
         order = self._order or []
         typ = order[(nxt - 1) % len(order)] if len(order) == n else ""
         return nxt, n, TYPE_CN.get(typ, typ)
+
+    def next_target(self):
+        """Ctrl+F10 用：等价于 +1。"""
+        return self.step_target(1)
 
     def set_kind(self, name: str) -> None:
         self.bomb_kind = ballistics.resolve(name)
