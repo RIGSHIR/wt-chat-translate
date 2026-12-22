@@ -82,6 +82,7 @@ button:disabled{background:#3a3a3a;color:#777}
 <div class="status" id="st"></div>
 <div class="switches" id="switches"></div>
 <div class="switches" id="choices"></div>
+<div class="switches" id="switches2"></div>
 <div class="switches" id="steppers"></div>
 <div class="switches" id="actions"></div>
 <div class="log" id="log"></div>
@@ -159,13 +160,14 @@ setTimeout(()=>txt.focus(),300);
 
 /* ── 电脑端开关 ── */
 const swBox=document.getElementById('switches');
+const swBox2=document.getElementById('switches2');
 let swList=[];
 async function loadSwitches(){
   try{
     const r=await fetch('/ctl?t='+Date.now(),{cache:'no-store'});
     const j=await r.json();
     swList=j.items||[];
-    swBox.innerHTML='';
+    swBox.innerHTML=''; swBox2.innerHTML='';
     swList.forEach((it,idx)=>{
       const w=document.createElement('label');
       w.className='sw';
@@ -187,7 +189,7 @@ async function loadSwitches(){
         }catch(e){ cb.checked=!cb.checked; st.textContent='开关错误'; }
         cb.disabled=false;
       });
-      swBox.appendChild(w);
+      (it.group==='bomb'?swBox2:swBox).appendChild(w);
     });
   }catch(e){ /* 未开启则不显示 */ }
 }
@@ -472,7 +474,8 @@ class _Handler(BaseHTTPRequestHandler):
             body = PAGE.replace("__AUTH__", "1" if self.server.auth else "0")
             self._send(200, body.encode("utf-8"), "text/html; charset=utf-8")
         elif path == "/ctl":
-            items = [{"name": k, "label": v[0], "on": bool(v[1]())}
+            items = [{"name": k, "label": v[0], "on": bool(v[1]()),
+                      "group": (v[3] if len(v) > 3 else "")}
                      for k, v in self.server.controls.items()]
             picks = [{"name": k, "label": v[0], "options": list(v[1]),
                       "value": v[2]()}
@@ -651,9 +654,11 @@ class WebSender:
         return [f"http://{ip}:{port}/" for ip in lan_ips()]
 
     # ── 电脑端开关注册 ──
-    def register(self, name: str, label: str, getter, setter) -> None:
-        """注册一个可从手机页面切换的开关。"""
-        self.controls[name] = (label, getter, setter)
+    def register(self, name: str, label: str, getter, setter,
+                 group: str = "") -> None:
+        """注册一个可从手机页面切换的开关。
+        group="bomb" 时渲染在「弹种选择」下方（其余仍在默认开关区）。"""
+        self.controls[name] = (label, getter, setter, group)
 
     def register_choice(self, name: str, label: str, options: list,
                         getter, setter) -> None:

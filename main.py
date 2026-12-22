@@ -328,7 +328,8 @@ def main() -> int:
                               flush=True)
 
                     web.register("mtarget", "手动选择轰炸目标",
-                                 lambda: dt.manual_on, _set_manual)
+                                 lambda: dt.manual_on, _set_manual,
+                                 group="bomb")
                     web.register_stepper("btarget", "轰炸目标",
                                          _target_text, _next_target,
                                          depends="mtarget")
