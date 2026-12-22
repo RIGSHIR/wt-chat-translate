@@ -14,9 +14,10 @@
    - 若此刻投放的水平射程（前置距离）与滞空时间
    - 有目标时追加「到投放点还有几秒」
 
-目标选了哪个不做猜测：index 模式按地图目标顺序对应游戏的「轰炸任务目标 N」，
-也可切 nearest 取最近；Ctrl+F10 循环切换。全真下看不到敌人时，
-第 2 部分照样工作。
+目标选了哪个不做猜测：默认优先 point_of_interest、否则 nearest 取最近；
+index 模式按地图目标顺序对应游戏的「轰炸任务目标 N」。
+手动切换（手机页按钮 / Ctrl+F10）会按距离依次循环全部候选，再回自动。
+全真下看不到敌人时，第 2 部分照样工作。
 """
 from __future__ import annotations
 
@@ -45,6 +46,10 @@ COLOR_NEAR = "#F0C860"
 COLOR_FAR = "#FF8A6B"
 COLOR_IDLE = "#8A8A8A"
 COLOR_HIT = "#9CFF9C"
+
+# 目标类型中文名（手机页 / 日志用）
+TYPE_CN = {"point_of_interest": "兴趣点", "airfield": "机场",
+           "bombing_point": "轰炸点"}
 
 
 def clock_text(ang: float) -> str:
@@ -81,6 +86,8 @@ class BombsiteTracker(threading.Thread):
         self.enemy_only = bool(cfg.get("enemy_only", True))
         self.mode = str(cfg.get("target_mode", "index")).lower()
         self.index = max(1, int(cfg.get("target_index", 1)))
+        self.manual = 0          # 0 = 自动；>0 = 手动选中的候选序号（按距离，1 = 最近）
+        self._order: list[str] = []   # 最近一次样本按距离排好的候选类型
         self.count = 0
         self.bomb_kind = ballistics.resolve(str(cfg.get("bomb_kind", "FAB-500")))
         # 阻力校准系数：拆包 dragCx 直接算出的 k 偏乐观（终端速度 800-1200 m/s，
@@ -100,6 +107,27 @@ class BombsiteTracker(threading.Thread):
         n = max(1, self.count)
         self.index = self.index % n + 1
         return self.index
+
+    def next_target(self):
+        """手动切换目标：自动(0) → 1 → 2 → … → N → 自动。
+
+        候选是以本机为圆心、按距离排序的全部目标（兴趣点/机场/轰炸点都算）。
+        返回 (序号, 候选数, 类型中文名)；序号 0 表示回到自动。
+        """
+        n = self.count
+        if n <= 0:
+            self.manual = 0
+            return 0, 0, ""
+        nxt = self.manual + 1
+        if nxt > n:
+            nxt = 0
+        self.manual = nxt
+        self._buf.clear()             # 换目标了，平滑缓冲不能拖旧方向
+        if not nxt:
+            return 0, n, ""
+        order = self._order or []
+        typ = order[(nxt - 1) % len(order)] if len(order) == n else ""
+        return nxt, n, TYPE_CN.get(typ, typ)
 
     def set_kind(self, name: str) -> None:
         self.bomb_kind = ballistics.resolve(name)
@@ -218,25 +246,24 @@ class BombsiteTracker(threading.Thread):
             if dx == 0.0 and dy == 0.0:
                 dy = -1.0
             # 选择优先级：
-            #   1) 有 point_of_interest 就只用它（游戏标出的轰炸兴趣点就是任务点）
-            #   2) 否则从其余类型里按 mode 选：nearest 取最近 / index 按顺序
+            #   1) 手动指定（手机页按钮 / Ctrl+F10 循环）——按距离排序的全部候选
+            #   2) 有 point_of_interest 就只用它（游戏标出的轰炸兴趣点就是任务点）
+            #   3) 否则按 mode：nearest 取最近 / index 按地图顺序
+            by_d = sorted(targets, key=lambda t: math.hypot(t["x"] - px, t["y"] - py))
+            self._order = [t["type"] for t in by_d]
             pois = [t for t in targets if t["type"] == "point_of_interest"]
-            if pois:
-                pool = pois
-                how = "poi"
+            if self.manual and by_d:
+                mi = (self.manual - 1) % len(by_d)
+                pick, idx, how, cnt = by_d[mi], mi + 1, "manual", len(by_d)
+            elif pois:
+                pick = min(pois, key=lambda t: math.hypot(t["x"] - px, t["y"] - py))
+                idx, how, cnt = None, "poi", len(pois)
+            elif self.mode == "index":
+                idx = min(self.index, len(targets)) - 1
+                pick = targets[idx]
+                idx, how, cnt = idx + 1, self.mode, len(targets)
             else:
-                pool = targets
-                how = self.mode
-            # 兴趣点优先，且取最近的那个；
-            # 没有兴趣点时退到轰炸点，同样取最近。
-            # target_mode=index 时才按编号选（给游戏内「目标 N」对应用）。
-            if how == "poi" or self.mode != "index":
-                pick = min(pool, key=lambda t: math.hypot(t["x"] - px, t["y"] - py))
-                idx = None
-            else:
-                idx = min(self.index, len(pool)) - 1
-                pick = pool[idx]
-                idx += 1
+                pick, idx, how, cnt = by_d[0], None, self.mode, len(targets)
             vx, vy_ = pick["x"] - px, pick["y"] - py
             dist = math.hypot(vx, vy_) * self.scale
             dot = dx * vx + dy * vy_
@@ -254,11 +281,12 @@ class BombsiteTracker(threading.Thread):
                     if abs(s_) > 1e-9 or abs(c_) > 1e-9:
                         ang = math.degrees(math.atan2(s_, c_))
             out["target"] = {"angle": ang, "dist": dist, "name": pick["type"],
-                             "index": idx, "count": len(pool),
+                             "index": idx, "count": cnt,
                              "source": how}
             out["release"] = self._release(dist, st)
         else:
             self._buf.clear()
+            self._order = []
             out["release"] = self._release(None, st)
         if out["target"] is None and out["release"] is None:
             return None
@@ -369,8 +397,11 @@ class BombsiteWindow:
                 col = COLOR_NEAR if aa <= self.bar_range else COLOR_FAR
                 arrow = "▶" if right else "◀"
                 txt = f"{aa:.2f}°" if aa < 10 else f"{aa:.1f}°"
+            lead = ""
+            if tgt.get("source") == "manual" and tgt.get("index"):
+                lead = f"[{tgt['index']}]"
             self.cv.create_text(pad, r1, anchor="w", fill=col, font=self._font,
-                                text=f"{arrow} {txt}")
+                                text=f"{lead}{arrow} {txt}")
             # 角度条
             cx = self.w // 2
             half = int(46 * s)

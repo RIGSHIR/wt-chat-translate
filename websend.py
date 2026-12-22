@@ -60,6 +60,9 @@ button:disabled{background:#3a3a3a;color:#777}
 .pick{flex:0 0 calc(25% - 6px);padding:9px 4px;text-align:center;font-size:13px;border-radius:10px;
   background:#1a1a1a;border:1px solid #2f2f2f;color:#aaa}
 .pick.on{background:#24463a;border-color:#7fd3a0;color:#d6f5e4;font-weight:600}
+.actbtn{width:100%;padding:14px;font-size:16px;font-weight:600;color:#d6f5e4;
+  background:#24463a;border:1px solid #7fd3a0;border-radius:10px;margin-top:8px}
+.actbtn:disabled{opacity:.5}
 .sw input:checked + .track::after{transform:translateX(20px);background:#7fd3a0}
 .pin input{width:100%;padding:10px;font-size:16px;background:#1a1a1a;color:#fff;
   border:1px solid #333;border-radius:8px;outline:none}
@@ -74,6 +77,7 @@ button:disabled{background:#3a3a3a;color:#777}
 <div class="status" id="st"></div>
 <div class="switches" id="switches"></div>
 <div class="switches" id="choices"></div>
+<div class="switches" id="actions"></div>
 <div class="log" id="log"></div>
 <script>
 const st=document.getElementById('st'), log=document.getElementById('log');
@@ -219,8 +223,36 @@ async function loadChoices(){
     });
   }catch(e){}
 }
+const actBox=document.getElementById('actions');
+async function loadActions(){
+  try{
+    const r=await fetch('/ctl?t='+Date.now(),{cache:'no-store'});
+    const j=await r.json();
+    const arr=j.actions||[];
+    actBox.innerHTML='';
+    arr.forEach(a=>{
+      const b=document.createElement('button');
+      b.className='actbtn';
+      b.textContent=a.label;
+      b.onclick=async()=>{
+        b.disabled=true;
+        try{
+          const rr=await fetch('/ctl',{method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({name:a.name,press:true,token:token})});
+          const jj=await rr.json();
+          if(jj.ok){ st.textContent=jj.msg||'已执行'; st.style.color='#7fd3a0'; }
+          else{ st.textContent='失败：'+jj.msg; st.style.color='#ff8a6b'; }
+        }catch(e){ st.textContent='网络错误'; st.style.color='#ff8a6b'; }
+        b.disabled=false;
+      };
+      actBox.appendChild(b);
+    });
+  }catch(e){}
+}
 loadSwitches();
 loadChoices();
+loadActions();
 loadLang();
 </script></body></html>
 """
@@ -361,6 +393,7 @@ class _Server(ThreadingHTTPServer):
     send = None                  # 由外部注入：(text) -> (ok, en, msg)
     controls: dict = {}          # name -> (label, getter, setter)  布尔开关
     choices: dict = {}           # name -> (label, options, getter, setter)  单选
+    actions: dict = {}           # name -> (label, callback)  按钮（执行动作）
     _lock = threading.Lock()
 
 
@@ -394,7 +427,10 @@ class _Handler(BaseHTTPRequestHandler):
             picks = [{"name": k, "label": v[0], "options": list(v[1]),
                       "value": v[2]()}
                      for k, v in self.server.choices.items()]
-            self._json({"ok": True, "items": items, "choices": picks})
+            acts = [{"name": k, "label": v[0]}
+                    for k, v in self.server.actions.items()]
+            self._json({"ok": True, "items": items, "choices": picks,
+                        "actions": acts})
         else:
             self._json({"ok": False, "msg": "not found"}, 404)
 
@@ -429,6 +465,15 @@ class _Handler(BaseHTTPRequestHandler):
                     return
                 self._json({"ok": True, "value": val})
                 return
+            act = self.server.actions.get(name)
+            if act:
+                try:
+                    msg = act[1]()
+                except Exception as e:       # noqa: BLE001
+                    self._json({"ok": False, "msg": f"执行失败：{e}"}, 500)
+                    return
+                self._json({"ok": True, "msg": str(msg or "")})
+                return
             item = self.server.controls.get(name)
             if not item:
                 self._json({"ok": False, "msg": f"未知开关 {name}"}, 404)
@@ -462,6 +507,7 @@ class WebSender:
         self.lang = str(cfg.get("lang", "")) or None
         self.controls: dict[str, tuple] = {}
         self.choices: dict[str, tuple] = {}
+        self.actions: dict[str, tuple] = {}
         self.srv: _Server | None = None
         self.thread: threading.Thread | None = None
         self.public_url: str | None = None
@@ -519,6 +565,7 @@ class WebSender:
         srv.send = self._do_send
         srv.controls = self.controls
         srv.choices = self.choices
+        srv.actions = self.actions
         self.srv = srv
         self.thread = threading.Thread(target=srv.serve_forever, daemon=True,
                                        name="websend")
@@ -540,6 +587,10 @@ class WebSender:
                         getter, setter) -> None:
         """注册一个单选组（如弹种）。"""
         self.choices[name] = (label, list(options), getter, setter)
+
+    def register_action(self, name: str, label: str, callback) -> None:
+        """注册一个按钮：点一下执行 callback，返回值显示在状态栏。"""
+        self.actions[name] = (label, callback)
 
     def stop(self) -> None:
         if self.srv:
