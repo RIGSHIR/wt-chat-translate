@@ -15,7 +15,9 @@
 
 一次性 token：5 分钟有效，用一次即废（消费掉就删）——只用来限制「首次上传」。
 上传成功后发一个长期有效的 update_key，之后的动态更新（改地址/续心跳）都用它，
-不再消耗一次性 token。数据落盘 users/<nick>.json；超过 STALE 秒没心跳的会被清掉。
+不再消耗一次性 token。数据落盘 users/<nick>.json，**永久保留**（离线只是入口页置灰）；
+删除用户的唯一途径是 revoke。否则长时间不开程序的人会被清掉记录，
+而个人 token 只能用一次，他就永远注册不回来了。
 
 长期凭证有两类（都放在 X-WT-Key 里）：
   - 主凭证：同目录 token 文件（管理员自己用，长期有效）
@@ -40,7 +42,7 @@ TOKEN_FILE = os.path.join(BASE, "token")
 KEYS_FILE = os.path.join(BASE, "keys.json")
 HOST = "127.0.0.1"
 PORT = 8123
-STALE = 86400          # 一天没心跳就从磁盘清掉
+STALE = 86400          # （已废弃）不再自动清掉久离线的用户，保留以便对照旧版
 MAX_USERS = 200
 MAX_URLS = 8
 TOKEN_TTL = 300        # 一次性上传 token 的有效期（秒）
@@ -210,9 +212,9 @@ def _list_users():
             with open(p, encoding="utf-8") as f:
                 u = json.load(f)
             ts = float(u.get("ts") or 0)
-            if now - ts > STALE:
-                os.remove(p)
-                continue
+            # 注意：不删除久离线记录。update_key 长期有效的前提是记录一直在；
+            # 个人 token 只能注册一次，清掉记录等于把人永久锁在门外。
+            # 离线展示由入口页按 ts（90 秒）置灰；删除只走 revoke。
             users.append({"nick": u.get("nick", fn[:-5]), "urls": u.get("urls", []), "ts": int(ts)})
         except Exception:                        # noqa: BLE001
             continue
