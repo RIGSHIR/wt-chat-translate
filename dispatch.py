@@ -29,6 +29,10 @@ _NO_WINDOW = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
 
 HERE = Path(__file__).resolve().parent
 
+# 不走系统代理：urllib 默认读注册表代理，代理软件退出但 ProxyEnable 残留时
+# 心跳会全部超时（实测 2026-12-30）。云端直连可达，与 core.py 的 trust_env=False 对齐。
+_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
 
 class Dispatcher(threading.Thread):
     def __init__(self, cfg: dict, url_provider, on_log=print):
@@ -116,7 +120,7 @@ class Dispatcher(threading.Thread):
         for k, v in headers.items():
             req.add_header(k, v)
         try:
-            with urllib.request.urlopen(req, timeout=10) as r:
+            with _OPENER.open(req, timeout=10) as r:
                 return r.status, json.loads(r.read().decode("utf-8") or "{}")
         except urllib.error.HTTPError as e:
             try:
