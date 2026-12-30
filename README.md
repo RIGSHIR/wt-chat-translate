@@ -315,8 +315,8 @@ New-NetFirewallRule -DisplayName "wt-chat-translate-8765" `
 - 撤销立刻生效：之后 `/token` 返回 401，已注册的 `update_key` 也一起失效；
 - 主凭证（`/opt/wt-registry/token`，不是 `wt_` 开头）只给自己用，不要外发；
 - 签发的 token 存在 `/opt/wt-registry/keys.json`，与仓库无关。
-- 注册记录**永久保留**：长时间不开程序只是入口页置灰，`update_key` 仍有效，
-  回来开机即自动续上；删除用户的唯一途径是 `revoke`。
+- 注册记录**永久保留**：90 秒无心跳入口页置灰；**超过 24 小时没上线的不在页面上显示**，
+  但记录不删、`update_key` 仍有效，回来开机心跳一刷就重新出现；删除只走 `revoke`。
   （旧版 24h 无心跳会清记录，而个人 token 只能用一次，导致久离线的人被永久锁死——已废）
 
 在 `config.local.yaml` 里填（个人配置，不进版本库）：
