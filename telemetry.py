@@ -90,7 +90,6 @@ const CELLS=[
  {k:'twr', lbl:'推重比', unit:''},
  {k:'tdr', lbl:'推阻比', unit:''},
  {k:'zone', lbl:'战区海拔', unit:'m'},
- {k:'loadout', lbl:'当前挂载', unit:''},
  {k:'fuel',lbl:'燃油', unit:'', sub:'fuel'},
  {k:'flaps',lbl:'襟翼 / 起落架', unit:''},
 ];
@@ -152,14 +151,6 @@ function render(j){
     setCell('zone',n(d.zone_alt,0),'',
       d.zone_alt!=null?('最近敌方'+(ZT[d.zone_type]||'目标')+' · 投弹高差 '+
         (d.alt!=null?n(d.alt-d.zone_alt,0):'--')+' m'):(d.map_level?'地形导出中…':'需地形数据'));
-    if(d.loadout!=null){
-      const nm=String(d.loadout).replace(/^[a-z0-9_]+?_/,'').replace(/_/g,' ');
-      setCell('loadout',n(d.loadout_kg,0)+'<small>kg</small>',
-        d.loadout_exact?'':'warn',
-        nm+(d.loadout_exact?'':' · 自定义/未收录，按默认估算'));
-      cellEls.loadout.val.style.fontSize='19px';
-      if(d.loadout_note) cellEls.loadout.sub.title=d.loadout_note;
-    }else{ setCell('loadout','--','dim','等待存档同步'); }
     let ftxt='--',fcls='',fsub='';
     if(d.fuel_kg!=null){
       ftxt=n(d.fuel_kg,0)+'<small>kg</small>';
@@ -279,13 +270,6 @@ class FlightTelemetry(threading.Thread):
             on_log(f"[地形] 服务不可用：{e}")
         self._targets: list = []               # 最近战区/机场 [(rx,ry,kind,enemy)]
         self._targets_at = 0.0
-        # 实时挂载：游戏存档监视（machine.blk 的 USEROPT_WEAPONS）
-        self.loadout = None
-        try:
-            import loadout as _lo
-            self.loadout = _lo.LoadoutWatcher(on_log=on_log)
-        except Exception as e:                 # noqa: BLE001
-            on_log(f"[挂载] 监视不可用：{e}")
         # 推重比/推阻比：质量 = 官方拆包数据（fm_data.json：空重+滑油+机炮含弹+
         # 默认挂载）+ 当前燃油（8111 Mfuel 实时，副油箱油已含其中）。
         # config 的 empty_weight/payload_kg 可人工覆盖；没有数据不显示这两项。
@@ -312,28 +296,12 @@ class FlightTelemetry(threading.Thread):
         except Exception:                      # noqa: BLE001
             pass
 
-    def _mass_of(self, plane: str, fuel: float,
-                 data: dict | None = None) -> tuple[float, str]:
-        """返回 (质量kg, 来源说明)。拆包数据优先，人工配置兜底。
-
-        挂载优先级：config.payload_kg 人工覆盖 > 存档实时预设 > 拆包默认。
-        """
+    def _mass_of(self, plane: str, fuel: float) -> tuple[float, str]:
+        """返回 (质量kg, 来源说明)。拆包数据优先，人工配置兜底。"""
         fm = self.fm_db.get(plane)
         if fm:
-            payload = None
-            if plane in self.payload_override:
-                payload = self.payload_override[plane]
-            elif (self.loadout is not None and data is not None
-                  and self.loadout.plane == plane):
-                lo = self.loadout.resolve(fm)
-                if lo:
-                    payload = lo["payload_kg"]
-                    data["loadout"] = lo["preset"]
-                    data["loadout_kg"] = lo["payload_kg"]
-                    data["loadout_exact"] = lo["exact"]
-                    data["loadout_note"] = lo["note"][:120]
-            if payload is None:
-                payload = float(fm.get("payload_kg") or 0.0)
+            payload = self.payload_override.get(
+                plane, float(fm.get("payload_kg") or 0.0))
             m = (float(fm.get("empty_kg") or 0.0)
                  + float(fm.get("oil_kg") or 0.0)
                  + float(fm.get("guns_kg") or 0.0)
@@ -503,9 +471,7 @@ class FlightTelemetry(threading.Thread):
                         for e in data.get("engines", []))
         fuel = data.get("fuel_kg") or 0.0
         self._load_fm()                        # 热重载：跑一遍 build_fm_data 即生效
-        if self.loadout is not None:
-            self.loadout.tick()
-        mass, src = self._mass_of(plane, fuel, data)
+        mass, src = self._mass_of(plane, fuel)
         if thrust_kg > 1.0 and mass > 500.0:
             data["twr"] = thrust_kg / mass
             data["mass_kg"] = mass

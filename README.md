@@ -287,11 +287,11 @@ New-NetFirewallRule -DisplayName "wt-chat-translate-8765" `
 
 ```powershell
 python build_fm_data.py --planes su_25tm su_27 f_16c_block_50   # 指定机型
-python build_fm_data.py --planes su_27 --presets                # 同时收集全部武器预设（实时挂载识别用）
+python build_fm_data.py --planes su_27 --presets                # 同时收集全部武器预设质量（备查）
 python build_fm_data.py --all                                   # 全部机型（慢）
 ```
 
-**实时挂载识别**（`loadout.py`）：8111 不提供挂载信息（WTRTI 作者确认）。数据源改为游戏存档 `Documents\My Games\WarThunder\Saves\last\production\machine.blk` 的 `USEROPT_AIRCRAFT` / `USEROPT_WEAPONS`（当前选机与挂载预设名），配合 `fm_data.json` 的 `presets` 字段（`--presets` 收集的全部官方预设质量）解析出挂载 kg。存档在回机库/改设置时落盘，对局中挂载不变所以出生前读一次即准确；`custom0` 自定义预设的槽位存服务器拿不到，回退默认挂载并在页面标黄提示。手机页「当前挂载」卡片显示预设名+质量，悬停副标题看逐武器明细。
+挂载质量说明：8111 不提供挂载信息，游戏存档（machine.blk 的 USEROPT_WEAPONS）只在回机库/改设置时落盘，**对局内无法实时同步**（自定义预设槽位更是存服务器）。因此质量计算用拆包默认挂载；换挂载方案时在 `flight_cfg.payload_kg` 按机型手动填实际挂载重量即可。`presets` 字段（`--presets` 收集）保留全部官方预设质量，供手填时备查。
 | `mode` | `clipboard` | 见下方 |
 
 ### 网址分发（云服务器仅作入口）
@@ -625,7 +625,6 @@ Vy 最高的桶即最佳爬升速度区间。
 | `fm_data.json` | 机型质量数据（拆包产物，随库分发；运行时热重载）|
 | `terrain.py` | 战区海拔：回放头识别地图 → wt-unpack 导出地形高度图 → 战区/机场海拔查询 |
 | `terrain/` | 各地图高度图缓存（16-bit PNG + 摆放 JSON，首次自动生成）|
-| `loadout.py` | 实时挂载：监视游戏存档 machine.blk 的 USEROPT_WEAPONS → 预设名 → 质量 |
 | `dispatch.py` | 云服务器地址分发（http 注册表 / scp 两种）|
 | `dispatch_page.html` | 云端入口页（多人地址列表）|
 | `cloud/registry.py` | 云端注册表服务（地址上传/列出，127.0.0.1:8123）|
