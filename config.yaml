@@ -194,3 +194,15 @@ web:
   auth: true          # false = 不验 PIN，同网段任何设备都能发（仅限可信网络）
   mode: "clipboard"   # 同 compose.mode
   press_enter: true
+  flight: true        # 实时飞行参数页 /flight（发送页右上角可跳转）
+                      # 数据来自本机 8111 的 /state 与 /indicators，零云端请求
+  flight_cfg:
+    interval: 0.02    # 帧间等待（秒）。实际帧率 = 1/(等待+8111响应耗时)，
+                      # 本机实测 ≈ 25Hz；手机走 SSE 实时推送，采多快推多快；
+                      # SSE 不可用时退回 150ms 快速轮询
+    # 推重比/推阻比需要整机质量 = 空重 + 当前燃油（8111 不给质量）。
+    # 按机型名（/indicators 的 type 字段）查空重，kg；挂载未计入，结果略偏乐观。
+    # 没配的机型不显示推重比/推阻比（显示 --），不影响其他参数。
+    empty_weight:
+      su_25tm: 10500      # Su-25TM 空重约 10.5t
+    empty_weight_default: 0   # 未知机型兜底空重；0 = 不算推重比

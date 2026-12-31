@@ -63,6 +63,9 @@ button:disabled{background:#3a3a3a;color:#777}
 .actbtn{width:100%;padding:14px;font-size:16px;font-weight:600;color:#d6f5e4;
   background:#24463a;border:1px solid #7fd3a0;border-radius:10px;margin-top:8px}
 .actbtn:disabled{opacity:.5}
+.flightbtn{display:block;width:100%;padding:14px;font-size:16px;font-weight:600;
+  color:#cfe3f5;background:#1c2a3a;border:1px solid #4a7ba6;border-radius:10px;
+  margin-top:10px;text-align:center;text-decoration:none}
 .stp{display:flex;align-items:center;gap:10px}
 .stbtn{width:42px;height:34px;padding:0;font-size:22px;font-weight:700;line-height:1;
   border-radius:8px;background:#1f2f28;border:1px solid #3d6b57;color:#d6f5e4}
@@ -72,13 +75,16 @@ button:disabled{background:#3a3a3a;color:#777}
 .pin input{width:100%;padding:10px;font-size:16px;background:#1a1a1a;color:#fff;
   border:1px solid #333;border-radius:8px;outline:none}
 </style></head><body>
-<h1>战争雷霆 · 手机发送</h1>
+<h1 style="display:flex;align-items:center;justify-content:space-between">
+<span>战争雷霆 · 手机发送</span>
+<a href="/flight" style="font-size:13px;color:#9ad;text-decoration:none;font-weight:400">飞行参数 →</a></h1>
 <div class="pin" id="pinBox" style="display:none">
   <input id="pin" placeholder="输入 PIN（电脑端日志里有）" inputmode="numeric">
 </div>
 <textarea id="txt" placeholder="输入中文，回车发送……"></textarea>
 <div class="langbar" id="langbar"></div>
 <button id="send">发送</button>
+<a class="flightbtn" href="/flight">✈ 实时飞行参数</a>
 <div class="status" id="st"></div>
 <div class="switches" id="switches"></div>
 <div class="switches" id="choices"></div>
@@ -446,6 +452,7 @@ class _Server(ThreadingHTTPServer):
     choices: dict = {}           # name -> (label, options, getter, setter)  单选
     actions: dict = {}           # name -> (label, callback)  按钮（执行动作）
     steppers: dict = {}          # name -> (label, getter, step_cb)  加减器
+    telemetry = None             # FlightTelemetry：实时飞行参数（可选）
     _lock = threading.Lock()
 
 
@@ -468,11 +475,63 @@ class _Handler(BaseHTTPRequestHandler):
         self._send(code, json.dumps(obj, ensure_ascii=False).encode("utf-8"),
                    "application/json; charset=utf-8")
 
+    def _sse(self) -> None:
+        """SSE 实时推送：后台采多快就推多快（帧变化才发，静止时每秒保活）。"""
+        from urllib.parse import parse_qs, urlparse
+        tl = self.server.telemetry
+        if tl is None:
+            self._json({"ok": False, "msg": "未启用飞行参数"}, 404)
+            return
+        q = parse_qs(urlparse(self.path).query)
+        tok = (q.get("token") or [""])[0]
+        if self.server.auth and tok != self.server.token:
+            # SSE 无法带 POST body，用查询参数验 PIN；错了也走事件流告知
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            try:
+                self.wfile.write(b'data: {"auth":false}\n\n')
+            except Exception:                # noqa: BLE001
+                pass
+            self.close_connection = True
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Accel-Buffering", "no")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.close_connection = True         # 一条连接一个线程，断开即结束
+        last_ts = None
+        last_send = 0.0
+        try:
+            while True:
+                snap = tl.snapshot()
+                ts = snap.get("ts")
+                now = time.monotonic()
+                # 新帧就推；没有新帧（游戏拒连时 ts 也在走）每秒推一次保活
+                if ts != last_ts or now - last_send > 1.0:
+                    payload = json.dumps(snap, ensure_ascii=False)
+                    self.wfile.write(f"data: {payload}\n\n".encode("utf-8"))
+                    self.wfile.flush()
+                    last_ts, last_send = ts, now
+                time.sleep(0.02)             # 50Hz 检查缓存，推送上限=采样率
+        except Exception:                    # noqa: BLE001  客户端断开
+            return
+
     def do_GET(self):                        # noqa: N802
         path = self.path.split("?", 1)[0]
         if path in ("/", "/index.html"):
             body = PAGE.replace("__AUTH__", "1" if self.server.auth else "0")
             self._send(200, body.encode("utf-8"), "text/html; charset=utf-8")
+        elif path == "/flight":
+            import telemetry as _tl
+            body = _tl.PAGE.replace("__AUTH__", "1" if self.server.auth else "0")
+            self._send(200, body.encode("utf-8"), "text/html; charset=utf-8")
+        elif path == "/telemetry/stream":
+            self._sse()
         elif path == "/ctl":
             items = [{"name": k, "label": v[0], "on": bool(v[1]()),
                       "group": (v[3] if len(v) > 3 else "")}
@@ -492,7 +551,7 @@ class _Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):                       # noqa: N802
         path = self.path.split("?", 1)[0]
-        if path not in ("/send", "/ctl"):
+        if path not in ("/send", "/ctl", "/telemetry"):
             self._json({"ok": False, "msg": "not found"}, 404)
             return
         try:
@@ -503,6 +562,15 @@ class _Handler(BaseHTTPRequestHandler):
             return
         if self.server.auth and str(body.get("token", "")) != self.server.token:
             self._json({"ok": False, "msg": "PIN 不正确"}, 403)
+            return
+
+        if path == "/telemetry":
+            tl = self.server.telemetry
+            if tl is None:
+                self._json({"ok": False, "valid": False,
+                            "msg": "未启用飞行参数", "data": {}})
+                return
+            self._json(tl.snapshot())
             return
 
         if path == "/ctl":
@@ -585,6 +653,7 @@ class WebSender:
         self.srv: _Server | None = None
         self.thread: threading.Thread | None = None
         self.public_url: str | None = None
+        self.telemetry = None                  # FlightTelemetry（start 时按需拉起）
         self.auth = bool(cfg.get("auth", True))
         self.token = (str(cfg.get("token", "")).strip() or f"{random.randint(1000, 9999)}")
         if not self.auth:
@@ -641,6 +710,18 @@ class WebSender:
         srv.choices = self.choices
         srv.actions = self.actions
         srv.steppers = self.steppers
+        # 实时飞行参数页 /flight（web.flight 默认开；数据只走本机 8111，无云端请求）
+        if self.cfg.get("flight", True):
+            try:
+                import telemetry as _tl
+                self.telemetry = _tl.FlightTelemetry(
+                    self.cfg.get("flight_cfg") or {},
+                    on_log=self.on_log)
+                self.telemetry.start()
+                srv.telemetry = self.telemetry
+            except Exception as e:             # noqa: BLE001
+                self.on_log(f"[飞行参数] 启动失败：{e}")
+                self.telemetry = None
         self.srv = srv
         self.thread = threading.Thread(target=srv.serve_forever, daemon=True,
                                        name="websend")
@@ -676,6 +757,9 @@ class WebSender:
         self.steppers[name] = (label, getter, step_cb, depends)
 
     def stop(self) -> None:
+        if self.telemetry is not None:
+            self.telemetry.stop()
+            self.telemetry = None
         if self.srv:
             self.srv.shutdown()
             self.srv.server_close()
