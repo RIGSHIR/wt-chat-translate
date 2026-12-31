@@ -280,7 +280,15 @@ New-NetFirewallRule -DisplayName "wt-chat-translate-8765" `
 | `auth` | `true` | `false` = 完全不验 PIN，同网段任何设备都能发 |
 | `flight` | `true` | 实时飞行参数页 `/flight`；数据只走本机 8111，零云端请求 |
 | `flight_cfg.interval` | 0.02 | 帧间等待（秒）；实际帧率 ≈ 1/(等待+8111响应耗时)，实测 ≈25Hz。手机走 SSE（`/telemetry/stream`）实时推送，SSE 不可用退回 150ms 轮询 |
-| `flight_cfg.empty_weight` | `{su_25tm: 10500}` | 按机型名（`/indicators.type`）查空重 kg。推重比 = 推力/(空重+燃油)；推阻比由能量法反推 D = T − m(dv/dt + g·sinγ)，仅速度>180km/h 且油门稳定时输出。没配空重的机型这两项显示 -- |
+| `flight_cfg.empty_weight` | `{}` | 人工兜底空重表（仅没有拆包数据的机型用）。质量优先读 `fm_data.json` |
+| `flight_cfg.payload_kg` | `{}` | 按机型覆盖挂载质量 kg（拆包默认是出厂挂载；换挂载方案时手动填） |
+
+**机型质量数据库 `fm_data.json`**：由 `build_fm_data.py` 从游戏本体 `aces.vromfs.bin` 拆包生成（用 wt-custom-skin 的 wt-unpack.exe），逐机提取：FM 官方 `EmptyMass` + `OilMass` + 机炮含弹药（`commonWeapons` → 炮身 mass + bullets×弹重）+ 默认挂载（`weapon_presets` 首项 → `WeaponPreset` 定义 → 各武器 blk 的 mass/payload.mass）。运行时加实时燃油（`Mfuel`，副油箱油已含其中）。运行时热重载——跑一遍生成脚本立即生效，无需重启：
+
+```powershell
+python build_fm_data.py --planes su_25tm su_27 f_16c_block_50   # 指定机型
+python build_fm_data.py --all                                   # 全部机型（慢）
+```
 | `mode` | `clipboard` | 见下方 |
 
 ### 网址分发（云服务器仅作入口）
@@ -610,6 +618,8 @@ Vy 最高的桶即最佳爬升速度区间。
 | `composer.py` | `Ctrl+F9` 输入框、剪贴板写入、窗口激活 |
 | `websend.py` | 局域网 HTTP 服务 + 手机页面（开关、弹种、发送、/flight 路由）|
 | `telemetry.py` | 实时飞行参数（后台轮询 /state + /indicators，手机页 /flight）|
+| `build_fm_data.py` | 从游戏拆包生成机型质量库 fm_data.json（官方空重+机炮+默认挂载）|
+| `fm_data.json` | 机型质量数据（拆包产物，随库分发；运行时热重载）|
 | `dispatch.py` | 云服务器地址分发（http 注册表 / scp 两种）|
 | `dispatch_page.html` | 云端入口页（多人地址列表）|
 | `cloud/registry.py` | 云端注册表服务（地址上传/列出，127.0.0.1:8123）|

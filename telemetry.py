@@ -17,9 +17,11 @@ from __future__ import annotations
 import json
 import threading
 import time
+from pathlib import Path
 
 import requests
 
+HERE = Path(__file__).resolve().parent
 BASE = "http://127.0.0.1:8111"
 
 PAGE = """<!DOCTYPE html>
@@ -141,7 +143,7 @@ function render(j){
     setCell('compass',n(d.compass,0));
     setCell('throttle',n(d.throttle,0),d.wep?'good':'',d.wep?'WEP 加力':'');
     setCell('twr',n(d.twr,2),d.twr>=1?'good':'',
-      d.mass_kg!=null?('估算全重 '+n(d.mass_kg/1000,1)+' t'):'需配置机型空重');
+      d.mass_kg!=null?('全重 '+n(d.mass_kg/1000,2)+' t'+(d.mass_src==='拆包'?' · 官方数据':' · 估算')):'无机型数据');
     setCell('tdr',n(d.tdr,2),d.tdr>=1.05?'good':(d.tdr!=null&&d.tdr<0.95?'warn':''),
       d.drag_kg!=null?('阻力≈'+n(d.drag_kg,0)+' kgf'):'平飞稳定后给出');
     let ftxt='--',fcls='',fsub='';
@@ -253,14 +255,47 @@ class FlightTelemetry(threading.Thread):
         self._plane_at = 0.0                   # /indicators 低频拉取（机型基本不变）
         self._plane = ""
         self._ind_cache: dict = {}
-        # 推重比/推阻比：质量 = 空重(按机型配置) + 当前燃油
-        # 8111 不给整机质量，只能空重查表 + 油量实时；挂载未计入（偏乐观）
+        # 推重比/推阻比：质量 = 官方拆包数据（fm_data.json：空重+滑油+机炮含弹+
+        # 默认挂载）+ 当前燃油（8111 Mfuel 实时，副油箱油已含其中）。
+        # config 的 empty_weight/payload_kg 可人工覆盖；没有数据不显示这两项。
         self.empty_weights: dict = {str(k): float(v) for k, v in
                                     (cfg.get("empty_weight") or {}).items()}
         self.default_empty = float(cfg.get("empty_weight_default") or 0)
+        self.payload_override: dict = {str(k): float(v) for k, v in
+                                       (cfg.get("payload_kg") or {}).items()}
+        self.fm_db: dict = {}
+        self._fm_mtime = 0.0
+        self._fm_path = HERE / "fm_data.json"
+        self._load_fm()
         # TAS 历史（t, tas_ms, vy_ms）：差分求加速度，窗口 ~0.8s 抗噪
         self._hist: list[tuple[float, float, float]] = []
         self._tdr_ema: float | None = None
+
+    def _load_fm(self) -> None:
+        """加载/热重载 fm_data.json（build_fm_data.py 从游戏本体拆包生成）。"""
+        try:
+            mt = self._fm_path.stat().st_mtime
+            if mt != self._fm_mtime:
+                self._fm_mtime = mt
+                self.fm_db = json.loads(self._fm_path.read_text("utf-8"))
+        except Exception:                      # noqa: BLE001
+            pass
+
+    def _mass_of(self, plane: str, fuel: float) -> tuple[float, str]:
+        """返回 (质量kg, 来源说明)。拆包数据优先，人工配置兜底。"""
+        fm = self.fm_db.get(plane)
+        if fm:
+            payload = self.payload_override.get(
+                plane, float(fm.get("payload_kg") or 0.0))
+            m = (float(fm.get("empty_kg") or 0.0)
+                 + float(fm.get("oil_kg") or 0.0)
+                 + float(fm.get("guns_kg") or 0.0)
+                 + payload + fuel)
+            return m, "拆包"
+        empty = self.empty_weights.get(plane, self.default_empty)
+        if empty > 0:
+            return empty + fuel, "配置空重"
+        return 0.0, ""
 
     # ── 采集 ──
     def _get(self, path: str, timeout: float = 0.5):
@@ -353,7 +388,7 @@ class FlightTelemetry(threading.Thread):
     def _ratios(self, data: dict, plane: str, now: float) -> None:
         """推重比 = 总推力/重量；推阻比 = 总推力/阻力（能量法反推）。
 
-        质量 = 空重（flight_cfg.empty_weight 按机型查表）+ 当前燃油。
+        质量 = 官方拆包（空重+滑油+机炮弹药+默认挂载）+ 当前燃油（实时）。
         阻力由能量守恒：D = T − m·(dv/dt + g·sinγ)，sinγ ≈ Vy/TAS。
         dv/dt 用 ~0.8s 窗口的 TAS 差分（25Hz 逐帧差分噪声太大）。
         仅在速度 >180km/h、窗口内推力稳定（极差 <10%）时给值，
@@ -362,11 +397,12 @@ class FlightTelemetry(threading.Thread):
         thrust_kg = sum(e.get("thrust") or 0.0
                         for e in data.get("engines", []))
         fuel = data.get("fuel_kg") or 0.0
-        empty = self.empty_weights.get(plane, self.default_empty)
-        mass = empty + fuel
+        self._load_fm()                        # 热重载：跑一遍 build_fm_data 即生效
+        mass, src = self._mass_of(plane, fuel)
         if thrust_kg > 1.0 and mass > 500.0:
             data["twr"] = thrust_kg / mass
             data["mass_kg"] = mass
+            data["mass_src"] = src
         # 历史窗口
         tas = data.get("tas")
         vy = data.get("vy")

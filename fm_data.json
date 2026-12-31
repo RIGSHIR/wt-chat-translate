@@ -1,0 +1,101 @@
+{
+ "su_25tm": {
+  "empty_kg": 10740.0,
+  "oil_kg": 26.0,
+  "max_fuel_kg": 6512.0,
+  "takeoff_kg": 20500.0,
+  "payload_kg": 625.5999999999999,
+  "payload_note": "default: r_60m 44kg + r_73 105kg + ptb_left1 59kg + ptb_left 59kg + kopio_25 90kg + ptb_right 59kg + ptb_right1 59kg + r_73 105kg + r_60m 44kg",
+  "guns_kg": 199.67999999999998
+ },
+ "su_25t": {
+  "empty_kg": 10670.0,
+  "oil_kg": 26.0,
+  "max_fuel_kg": 6512.0,
+  "takeoff_kg": 19500.0,
+  "payload_kg": 237.6,
+  "payload_note": "default: ptb_left1 59kg + ptb_left 59kg + ptb_right 59kg + ptb_right1 59kg",
+  "guns_kg": 199.67999999999998
+ },
+ "su_25": {
+  "empty_kg": 10120.0,
+  "oil_kg": 26.0,
+  "max_fuel_kg": 5572.0,
+  "takeoff_kg": 17600.0,
+  "payload_kg": 237.6,
+  "payload_note": "default: ptb_left1 59kg + ptb_left 59kg + ptb_right 59kg + ptb_right1 59kg",
+  "guns_kg": 224.78999999999996
+ },
+ "f_16c_block_50": {
+  "empty_kg": 9031.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 6398.0,
+  "takeoff_kg": 16900.0,
+  "payload_kg": 300.0,
+  "payload_note": "default: ptb_slot4 100kg + ptb 100kg + ptb_slot7 100kg",
+  "guns_kg": 454.49248
+ },
+ "su_25sm3": {
+  "empty_kg": 10230.0,
+  "oil_kg": 26.0,
+  "max_fuel_kg": 5538.0,
+  "takeoff_kg": 19500.0,
+  "payload_kg": 237.6,
+  "payload_note": "default: ptb_left1 59kg + ptb_left 59kg + ptb_right 59kg + ptb_right1 59kg",
+  "guns_kg": 477.5799999999999
+ },
+ "su_27": {
+  "empty_kg": 16300.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 9400.0,
+  "takeoff_kg": 95750.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 206.0
+ },
+ "su_27sm": {
+  "empty_kg": 16700.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 9400.0,
+  "takeoff_kg": 95750.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 206.0
+ },
+ "su_33": {
+  "empty_kg": 18970.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 9400.0,
+  "takeoff_kg": 115750.0,
+  "payload_kg": 910.0,
+  "payload_note": "default: r73_default 105kg + r27er_slot4 350kg + r27er_slot9 350kg + r73_default 105kg",
+  "guns_kg": 158.0
+ },
+ "su_30sm": {
+  "empty_kg": 18830.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 9400.0,
+  "takeoff_kg": 115750.0,
+  "payload_kg": 590.0,
+  "payload_note": "default: r73_slot1_default 105kg + r77_slot4_default 190kg + r77_slot9_default 190kg + r73_slot12_default 105kg",
+  "guns_kg": 208.0
+ },
+ "mig_29smt_9_19": {
+  "empty_kg": 11550.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 5900.0,
+  "takeoff_kg": 45750.0,
+  "payload_kg": 116.0,
+  "payload_note": "default: ptb 116kg",
+  "guns_kg": 286.79999999999995
+ },
+ "mig_23mla": {
+  "empty_kg": 10450.0,
+  "oil_kg": 15.0,
+  "max_fuel_kg": 4350.0,
+  "takeoff_kg": 20000.0,
+  "payload_kg": 59.6,
+  "payload_note": "default: ptb 60kg",
+  "guns_kg": 145.7
+ }
+}
