@@ -89,6 +89,7 @@ const CELLS=[
  {k:'throttle',lbl:'油门', unit:'%'},
  {k:'twr', lbl:'推重比', unit:''},
  {k:'tdr', lbl:'推阻比', unit:''},
+ {k:'zone', lbl:'战区海拔', unit:'m'},
  {k:'fuel',lbl:'燃油', unit:'', sub:'fuel'},
  {k:'flaps',lbl:'襟翼 / 起落架', unit:''},
 ];
@@ -146,6 +147,10 @@ function render(j){
       d.mass_kg!=null?('全重 '+n(d.mass_kg/1000,2)+' t'+(d.mass_src==='拆包'?' · 官方数据':' · 估算')):'无机型数据');
     setCell('tdr',n(d.tdr,2),d.tdr>=1.05?'good':(d.tdr!=null&&d.tdr<0.95?'warn':''),
       d.drag_kg!=null?('阻力≈'+n(d.drag_kg,0)+' kgf'):'平飞稳定后给出');
+    const ZT={bombing_point:'战区',point_of_interest:'兴趣点',airfield:'机场'};
+    setCell('zone',n(d.zone_alt,0),'',
+      d.zone_alt!=null?('最近敌方'+(ZT[d.zone_type]||'目标')+' · 投弹高差 '+
+        (d.alt!=null?n(d.alt-d.zone_alt,0):'--')+' m'):(d.map_level?'地形导出中…':'需地形数据'));
     let ftxt='--',fcls='',fsub='';
     if(d.fuel_kg!=null){
       ftxt=n(d.fuel_kg,0)+'<small>kg</small>';
@@ -255,6 +260,16 @@ class FlightTelemetry(threading.Thread):
         self._plane_at = 0.0                   # /indicators 低频拉取（机型基本不变）
         self._plane = ""
         self._ind_cache: dict = {}
+        # 战区海拔：地形拆包服务（可选，缺 wt-unpack/游戏目录时静默降级）
+        self.terrain = None
+        try:
+            import terrain as _terr
+            self.terrain = _terr.TerrainService(cfg.get("terrain") or {},
+                                                on_log=on_log)
+        except Exception as e:                 # noqa: BLE001
+            on_log(f"[地形] 服务不可用：{e}")
+        self._targets: list = []               # 最近战区/机场 [(rx,ry,kind,enemy)]
+        self._targets_at = 0.0
         # 推重比/推阻比：质量 = 官方拆包数据（fm_data.json：空重+滑油+机炮含弹+
         # 默认挂载）+ 当前燃油（8111 Mfuel 实时，副油箱油已含其中）。
         # config 的 empty_weight/payload_kg 可人工覆盖；没有数据不显示这两项。
@@ -296,6 +311,64 @@ class FlightTelemetry(threading.Thread):
         if empty > 0:
             return empty + fuel, "配置空重"
         return 0.0, ""
+
+    # ── 战区海拔 ──
+    def _zone_alt(self, data: dict, now: float) -> None:
+        """最近敌方战区/兴趣点的海拔（地形拆包高度图）。
+
+        /map_obj.json 2 秒拉一次（目标基本不动）；本机位置用高度图坐标系
+        反推：/state 没有世界坐标，用 /map_obj 的 Player 图标归一化位置。
+        """
+        ts = self.terrain
+        if ts is None:
+            return
+        ts.tick()
+        if ts.terrain is None or not ts.terrain.ready():
+            return
+        data["map_level"] = ts.level
+        if now - self._targets_at > 2.0:
+            self._targets_at = now
+            try:
+                objs = json.loads(self._sess.get(
+                    BASE + "/map_obj.json", timeout=0.5
+                ).content.decode("utf-8"))
+                targets, me = [], None
+                for o in objs:
+                    if o.get("icon") == "Player" or o.get("self") is True:
+                        me = (float(o.get("x", 0.5)), float(o.get("y", 0.5)))
+                    typ = o.get("type")
+                    if typ not in ("bombing_point", "point_of_interest",
+                                   "airfield"):
+                        continue
+                    c = o.get("color[]")
+                    enemy = (isinstance(c, list) and len(c) >= 2
+                             and float(c[0]) > 180 and float(c[1]) < 120)
+                    if not enemy:
+                        continue
+                    if "x" in o:
+                        rx, ry = float(o["x"]), float(o["y"])
+                    elif "sx" in o:
+                        rx = (float(o["sx"]) + float(o["ex"])) / 2
+                        ry = (float(o["sy"]) + float(o["ey"])) / 2
+                    else:
+                        continue
+                    targets.append((rx, ry, typ))
+                self._targets = targets
+                self._me = me
+            except Exception:                  # noqa: BLE001
+                pass
+        if not self._targets:
+            return
+        me = getattr(self, "_me", None)
+        if me:
+            rx, ry, typ = min(self._targets,
+                              key=lambda t: (t[0] - me[0]) ** 2 + (t[1] - me[1]) ** 2)
+        else:
+            rx, ry, typ = self._targets[0]
+        alt = ts.target_alt(rx, ry, typ)
+        if alt is not None:
+            data["zone_alt"] = alt
+            data["zone_type"] = typ
 
     # ── 采集 ──
     def _get(self, path: str, timeout: float = 0.5):
@@ -464,6 +537,7 @@ class FlightTelemetry(threading.Thread):
         if valid:
             d = self._build(st, ind)
             self._ratios(d, self._plane, now)
+            self._zone_alt(d, now)
             snap["data"] = d
         else:
             self._hist.clear()

@@ -200,6 +200,12 @@ web:
     interval: 0.02    # 帧间等待（秒）。实际帧率 = 1/(等待+8111响应耗时)，
                       # 本机实测 ≈ 25Hz；手机走 SSE 实时推送，采多快推多快；
                       # SSE 不可用时退回 150ms 快速轮询
+    # 战区海拔（terrain.py）：8111 不给目标高度，从游戏地形拆包补齐。
+    # 自动从最新回放头识别地图 → wt-unpack 导出高度图（terrain/<level>.png，
+    # 首次约 10-20s，之后毫秒级）→ 最近敌方战区/兴趣点海拔 + 投弹高差。
+    terrain:
+      game_dir: "E:\\SteamLibrary\\steamapps\\common\\War Thunder"
+      unpack_exe: ""    # 留空 = ~/wt-custom-skin/tools/.../wt-unpack.exe
     # 推重比/推阻比的整机质量：
     #   优先 fm_data.json（build_fm_data.py 从游戏本体拆包生成的官方数据：
     #   FM 空重 + 滑油 + 机炮含弹药 + 默认挂载），运行时再加实时燃油。

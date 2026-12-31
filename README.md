@@ -620,6 +620,8 @@ Vy 最高的桶即最佳爬升速度区间。
 | `telemetry.py` | 实时飞行参数（后台轮询 /state + /indicators，手机页 /flight）|
 | `build_fm_data.py` | 从游戏拆包生成机型质量库 fm_data.json（官方空重+机炮+默认挂载）|
 | `fm_data.json` | 机型质量数据（拆包产物，随库分发；运行时热重载）|
+| `terrain.py` | 战区海拔：回放头识别地图 → wt-unpack 导出地形高度图 → 战区/机场海拔查询 |
+| `terrain/` | 各地图高度图缓存（16-bit PNG + 摆放 JSON，首次自动生成）|
 | `dispatch.py` | 云服务器地址分发（http 注册表 / scp 两种）|
 | `dispatch_page.html` | 云端入口页（多人地址列表）|
 | `cloud/registry.py` | 云端注册表服务（地址上传/列出，127.0.0.1:8123）|

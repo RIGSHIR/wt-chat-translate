@@ -25,3 +25,5 @@ config.local.yaml
 # dispatch.py 上传用的临时文件
 _dispatch_url.json
 dispatch_state.json
+# 地形高度图缓存（每图几十 MB，本地生成，不进库）
+terrain/
