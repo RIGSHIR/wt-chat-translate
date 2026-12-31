@@ -128,6 +128,49 @@ class FmBuilder:
             defs[nm.group(1)] = weapons
         return defs
 
+    # ── 全部武器预设（供实时挂载识别）──
+    def all_presets(self, plane: str) -> dict:
+        """{预设名: {"payload_kg": x, "note": 明细}}，含全部官方预设。"""
+        main = self.cat(f"gamedata/flightmodels/{plane}.blk")
+        if not main:
+            return {}
+        defs = self.preset_defs(main)
+        out: dict = {}
+        # weapon_presets 列表里的 blk 文件名（新格式 preset{blk} / 旧格式裸 blk）
+        files = re.findall(
+            r'blk:t="gamedata/flightModels/weaponPresets/([^"]+)"',
+            main, re.IGNORECASE)
+        for pf in files:
+            pt = self.cat(f"gamedata/flightmodels/weaponpresets/{pf}")
+            if not pt:
+                continue
+            name = pf[:-4] if pf.endswith(".blk") else pf
+            total, items, missing = 0.0, [], []
+            for w in blocks(pt, "Weapon"):
+                pm = re.search(r'preset:t="([^"]+)"', w)
+                if not pm:
+                    continue
+                wn = pm.group(1)
+                definition = defs.get(wn)
+                if definition is None:
+                    missing.append(wn)
+                    continue
+                got = 0.0
+                for path, bullets in definition:
+                    wm = self.weapon_blk_mass(path)
+                    if wm is None:
+                        missing.append(Path(path).stem)
+                        continue
+                    got += wm * bullets
+                total += got
+                if got > 0:
+                    items.append(f"{wn} {got:.0f}kg")
+            note = " + ".join(items)
+            if missing:
+                note += ("（未识别:" + ",".join(sorted(set(missing))[:4]) + "）")
+            out[name] = {"payload_kg": round(total, 1), "note": note}
+        return out
+
     # ── 单机 ──
     def build_one(self, plane: str) -> dict | None:
         fm = self.cat(f"gamedata/flightmodels/fm/{plane}.blk")
@@ -220,6 +263,8 @@ def main() -> int:
     ap.add_argument("--planes", nargs="*", default=["su_25tm"])
     ap.add_argument("--trees", default="",
                     help="逗号分隔科技树标记，如 su,cn；写入条目的 trees 字段")
+    ap.add_argument("--presets", action="store_true",
+                    help="同时收集全部武器预设质量（presets 字段，供实时挂载识别）")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--unpack", default=str(DEFAULT_UNPACK))
     ap.add_argument("--game", default=str(DEFAULT_GAME))
@@ -261,6 +306,10 @@ def main() -> int:
                 d["trees"] = merged_trees
             elif "trees" in old:
                 d["trees"] = old["trees"]
+            if args.presets:
+                d["presets"] = b.all_presets(p)
+            elif "presets" in old:
+                d["presets"] = old["presets"]
             db[p] = d
             ok += 1
             print(f"[OK] {p}: 空重 {d['empty_kg']:.0f} + 滑油 {d['oil_kg']:.0f}"
