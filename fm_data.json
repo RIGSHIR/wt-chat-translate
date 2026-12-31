@@ -6,7 +6,10 @@
   "takeoff_kg": 20500.0,
   "payload_kg": 625.5999999999999,
   "payload_note": "default: r_60m 44kg + r_73 105kg + ptb_left1 59kg + ptb_left 59kg + kopio_25 90kg + ptb_right 59kg + ptb_right1 59kg + r_73 105kg + r_60m 44kg",
-  "guns_kg": 199.67999999999998
+  "guns_kg": 199.67999999999998,
+  "trees": [
+   "su"
+  ]
  },
  "su_25t": {
   "empty_kg": 10670.0,
@@ -15,7 +18,10 @@
   "takeoff_kg": 19500.0,
   "payload_kg": 237.6,
   "payload_note": "default: ptb_left1 59kg + ptb_left 59kg + ptb_right 59kg + ptb_right1 59kg",
-  "guns_kg": 199.67999999999998
+  "guns_kg": 199.67999999999998,
+  "trees": [
+   "su"
+  ]
  },
  "su_25": {
   "empty_kg": 10120.0,
@@ -24,7 +30,10 @@
   "takeoff_kg": 17600.0,
   "payload_kg": 237.6,
   "payload_note": "default: ptb_left1 59kg + ptb_left 59kg + ptb_right 59kg + ptb_right1 59kg",
-  "guns_kg": 224.78999999999996
+  "guns_kg": 224.78999999999996,
+  "trees": [
+   "su"
+  ]
  },
  "f_16c_block_50": {
   "empty_kg": 9031.0,
@@ -42,7 +51,10 @@
   "takeoff_kg": 19500.0,
   "payload_kg": 237.6,
   "payload_note": "default: ptb_left1 59kg + ptb_left 59kg + ptb_right 59kg + ptb_right1 59kg",
-  "guns_kg": 477.5799999999999
+  "guns_kg": 477.5799999999999,
+  "trees": [
+   "su"
+  ]
  },
  "su_27": {
   "empty_kg": 16300.0,
@@ -51,7 +63,10 @@
   "takeoff_kg": 95750.0,
   "payload_kg": 0.0,
   "payload_note": "",
-  "guns_kg": 206.0
+  "guns_kg": 206.0,
+  "trees": [
+   "su"
+  ]
  },
  "su_27sm": {
   "empty_kg": 16700.0,
@@ -60,7 +75,10 @@
   "takeoff_kg": 95750.0,
   "payload_kg": 0.0,
   "payload_note": "",
-  "guns_kg": 206.0
+  "guns_kg": 206.0,
+  "trees": [
+   "su"
+  ]
  },
  "su_33": {
   "empty_kg": 18970.0,
@@ -69,7 +87,10 @@
   "takeoff_kg": 115750.0,
   "payload_kg": 910.0,
   "payload_note": "default: r73_default 105kg + r27er_slot4 350kg + r27er_slot9 350kg + r73_default 105kg",
-  "guns_kg": 158.0
+  "guns_kg": 158.0,
+  "trees": [
+   "su"
+  ]
  },
  "su_30sm": {
   "empty_kg": 18830.0,
@@ -78,7 +99,10 @@
   "takeoff_kg": 115750.0,
   "payload_kg": 590.0,
   "payload_note": "default: r73_slot1_default 105kg + r77_slot4_default 190kg + r77_slot9_default 190kg + r73_slot12_default 105kg",
-  "guns_kg": 208.0
+  "guns_kg": 208.0,
+  "trees": [
+   "su"
+  ]
  },
  "mig_29smt_9_19": {
   "empty_kg": 11550.0,
@@ -87,7 +111,10 @@
   "takeoff_kg": 45750.0,
   "payload_kg": 116.0,
   "payload_note": "default: ptb 116kg",
-  "guns_kg": 286.79999999999995
+  "guns_kg": 286.79999999999995,
+  "trees": [
+   "su"
+  ]
  },
  "mig_23mla": {
   "empty_kg": 10450.0,
@@ -96,6 +123,3665 @@
   "takeoff_kg": 20000.0,
   "payload_kg": 59.6,
   "payload_note": "default: ptb 60kg",
-  "guns_kg": 145.7
+  "guns_kg": 145.7,
+  "trees": [
+   "su"
+  ]
+ },
+ "a_5c": {
+  "empty_kg": 6609.0,
+  "oil_kg": 13.0,
+  "max_fuel_kg": 2827.0,
+  "takeoff_kg": 42500.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 47.867999999999995,
+  "trees": [
+   "cn"
+  ]
+ },
+ "a5m4": {
+  "empty_kg": 1354.0,
+  "oil_kg": 20.0,
+  "max_fuel_kg": 172.8,
+  "takeoff_kg": 1707.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "a6m2_n_zero": {
+  "empty_kg": 1823.0,
+  "oil_kg": 52.2,
+  "max_fuel_kg": 464.2,
+  "takeoff_kg": 2458.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "b_25j_20": {
+  "empty_kg": 10205.0,
+  "oil_kg": 254.0,
+  "max_fuel_kg": 2654.0,
+  "takeoff_kg": 15876.0,
+  "payload_kg": 0.0,
+  "payload_note": "12x100lb",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn",
+   "su"
+  ]
+ },
+ "be_6": {
+  "empty_kg": 20028.0,
+  "oil_kg": 300.0,
+  "max_fuel_kg": 2400.0,
+  "takeoff_kg": 27200.0,
+  "payload_kg": 3424.0,
+  "payload_note": "fab250: fab500 428kg + fab500 428kg + fab500 428kg + fab500 428kg + fab500 428kg + fab500 428kg + fab500 428kg + fab500 428kg",
+  "guns_kg": 229.84499999999997,
+  "trees": [
+   "su"
+  ]
+ },
+ "cw_21": {
+  "empty_kg": 1520.0,
+  "oil_kg": 28.0,
+  "max_fuel_kg": 318.0,
+  "takeoff_kg": 1981.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "db_3a_china": {
+  "empty_kg": 5565.0,
+  "oil_kg": 250.0,
+  "max_fuel_kg": 2750.0,
+  "takeoff_kg": 15000.0,
+  "payload_kg": 696.64,
+  "payload_note": "db_3_10x_fab50: fab50_slot1 100kg + fab50 498kg + fab50_slot6 100kg",
+  "guns_kg": 23.90365,
+  "trees": [
+   "cn"
+  ]
+ },
+ "er-2_ach30b_early": {
+  "empty_kg": 9053.0,
+  "oil_kg": 340.0,
+  "max_fuel_kg": 3940.0,
+  "takeoff_kg": 16100.0,
+  "payload_kg": 2070.0,
+  "payload_note": "er-2_ach30b_20xfab100: fab100 2070kg",
+  "guns_kg": 39.827999999999996,
+  "trees": [
+   "su"
+  ]
+ },
+ "er-2_m105_mv3": {
+  "empty_kg": 7236.0,
+  "oil_kg": 340.0,
+  "max_fuel_kg": 3500.0,
+  "takeoff_kg": 13700.0,
+  "payload_kg": 597.12,
+  "payload_note": "er-2_12xfab50: fab50_slot2 597kg",
+  "guns_kg": 27.0074,
+  "trees": [
+   "su"
+  ]
+ },
+ "er-2_m105_tat": {
+  "empty_kg": 7236.0,
+  "oil_kg": 340.0,
+  "max_fuel_kg": 3500.0,
+  "takeoff_kg": 13700.0,
+  "payload_kg": 597.12,
+  "payload_note": "er-2_12xfab50: fab50_slot2 597kg",
+  "guns_kg": 32.98135,
+  "trees": [
+   "su"
+  ]
+ },
+ "er-2_m105r_lu2b": {
+  "empty_kg": 7236.0,
+  "oil_kg": 340.0,
+  "max_fuel_kg": 3500.0,
+  "takeoff_kg": 13700.0,
+  "payload_kg": 597.12,
+  "payload_note": "er-2_12xfab50: fab50_slot2 597kg",
+  "guns_kg": 33.189049999999995,
+  "trees": [
+   "su"
+  ]
+ },
+ "er-2_m105r_tat": {
+  "empty_kg": 7236.0,
+  "oil_kg": 340.0,
+  "max_fuel_kg": 3500.0,
+  "takeoff_kg": 13700.0,
+  "payload_kg": 597.12,
+  "payload_note": "er-2_12xfab50: fab50_slot2 597kg",
+  "guns_kg": 32.98135,
+  "trees": [
+   "su"
+  ]
+ },
+ "f_16a_block_72v_china": {
+  "empty_kg": 7950.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 6398.0,
+  "takeoff_kg": 14500.0,
+  "payload_kg": 300.0,
+  "payload_note": "default: ptb_slot4 100kg + ptb 100kg + ptb_slot7 100kg",
+  "guns_kg": 454.49248,
+  "trees": [
+   "cn"
+  ]
+ },
+ "f_47n_25_re_china": {
+  "empty_kg": 5590.0,
+  "oil_kg": 136.0,
+  "max_fuel_kg": 1516.0,
+  "takeoff_kg": 9380.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 342.62772,
+  "trees": [
+   "cn"
+  ]
+ },
+ "f_5e_aidc": {
+  "empty_kg": 4830.0,
+  "oil_kg": 25.0,
+  "max_fuel_kg": 3375.0,
+  "takeoff_kg": 24000.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "f_5e_fcu_thailand": {
+  "empty_kg": 4830.0,
+  "oil_kg": 25.0,
+  "max_fuel_kg": 3375.0,
+  "takeoff_kg": 24000.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "f-100a_china": {
+  "empty_kg": 9039.0,
+  "oil_kg": 10.22,
+  "max_fuel_kg": 2193.5,
+  "takeoff_kg": 13141.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 80.23116,
+  "trees": [
+   "cn"
+  ]
+ },
+ "f-80a": {
+  "empty_kg": 3980.0,
+  "oil_kg": 23.47,
+  "max_fuel_kg": 1275.0,
+  "takeoff_kg": 6500.0,
+  "payload_kg": 0.0,
+  "payload_note": "f_80a_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "f-84g": {
+  "empty_kg": 5450.0,
+  "oil_kg": 32.25,
+  "max_fuel_kg": 1303.0,
+  "takeoff_kg": 9979.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 245.38247399999997,
+  "trees": [
+   "cn"
+  ]
+ },
+ "f-86f-25": {
+  "empty_kg": 5430.0,
+  "oil_kg": 11.9,
+  "max_fuel_kg": 1284.3,
+  "takeoff_kg": 9530.0,
+  "payload_kg": 0.0,
+  "payload_note": "f_86_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "f-86f-40_japan": {
+  "empty_kg": 5490.0,
+  "oil_kg": 11.9,
+  "max_fuel_kg": 1284.3,
+  "takeoff_kg": 9530.0,
+  "payload_kg": 0.0,
+  "payload_note": "f_86_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "fc_20_bis": {
+  "empty_kg": 5358.0,
+  "oil_kg": 100.0,
+  "max_fuel_kg": 870.0,
+  "takeoff_kg": 6820.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "gladiator_mk1_china": {
+  "empty_kg": 1732.5,
+  "oil_kg": 20.0,
+  "max_fuel_kg": 282.0,
+  "takeoff_kg": 2145.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "h_75m_china": {
+  "empty_kg": 1878.0,
+  "oil_kg": 34.0,
+  "max_fuel_kg": 379.7,
+  "takeoff_kg": 2632.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "h6k4": {
+  "empty_kg": 12066.0,
+  "oil_kg": 500.0,
+  "max_fuel_kg": 8824.0,
+  "takeoff_kg": 22998.5,
+  "payload_kg": 0.0,
+  "payload_note": "12xtype97mod6",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "hp52_hampden_tbmk1_ussr_utk1": {
+  "empty_kg": 6700.0,
+  "oil_kg": 98.0,
+  "max_fuel_kg": 1442.0,
+  "takeoff_kg": 10659.0,
+  "payload_kg": 831.84,
+  "payload_note": "6x250lb: gp_250 104kg + gp_250_internal 624kg + gp_250 104kg",
+  "guns_kg": 90.2815,
+  "trees": [
+   "su"
+  ]
+ },
+ "hurricanemkii": {
+  "empty_kg": 2881.0,
+  "oil_kg": 31.0,
+  "max_fuel_kg": 314.0,
+  "takeoff_kg": 3355.0,
+  "payload_kg": 0.0,
+  "payload_note": "hurricane_real",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "hurricanemkii_ussr": {
+  "empty_kg": 2731.0,
+  "oil_kg": 31.0,
+  "max_fuel_kg": 314.0,
+  "takeoff_kg": 3197.0,
+  "payload_kg": 0.0,
+  "payload_note": "hurricane_real",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "i_180": {
+  "empty_kg": 2113.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 280.0,
+  "takeoff_kg": 2750.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "i_180_event01": {
+  "empty_kg": 2113.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 280.0,
+  "takeoff_kg": 2750.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "i_180_event02": {
+  "empty_kg": 2113.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 280.0,
+  "takeoff_kg": 2750.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "i_180_event04": {
+  "empty_kg": 2113.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 280.0,
+  "takeoff_kg": 2750.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "i_185_m71_standard": {
+  "empty_kg": 3147.0,
+  "oil_kg": 56.0,
+  "max_fuel_kg": 480.0,
+  "takeoff_kg": 4300.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 54.048,
+  "trees": [
+   "su"
+  ]
+ },
+ "i_185_m82": {
+  "empty_kg": 2782.0,
+  "oil_kg": 56.0,
+  "max_fuel_kg": 480.0,
+  "takeoff_kg": 4300.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 54.048,
+  "trees": [
+   "su"
+  ]
+ },
+ "i_29": {
+  "empty_kg": 4086.0,
+  "oil_kg": 64.0,
+  "max_fuel_kg": 935.0,
+  "takeoff_kg": 5223.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "i-15_1934": {
+  "empty_kg": 1071.0,
+  "oil_kg": 17.0,
+  "max_fuel_kg": 160.0,
+  "takeoff_kg": 1369.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "i-15_1935": {
+  "empty_kg": 926.0,
+  "oil_kg": 17.0,
+  "max_fuel_kg": 232.0,
+  "takeoff_kg": 1489.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "i-15_1935_moscow": {
+  "empty_kg": 1079.0,
+  "oil_kg": 17.0,
+  "max_fuel_kg": 232.0,
+  "takeoff_kg": 1489.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "i-153_m62": {
+  "empty_kg": 1489.0,
+  "oil_kg": 22.0,
+  "max_fuel_kg": 240.0,
+  "takeoff_kg": 2065.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn",
+   "su"
+  ]
+ },
+ "i-153p": {
+  "empty_kg": 1489.0,
+  "oil_kg": 22.0,
+  "max_fuel_kg": 240.0,
+  "takeoff_kg": 2065.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "i-15bis": {
+  "empty_kg": 1376.0,
+  "oil_kg": 17.0,
+  "max_fuel_kg": 225.0,
+  "takeoff_kg": 2000.0,
+  "payload_kg": 0.0,
+  "payload_note": "default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "i-15bis_krasnolutsky": {
+  "empty_kg": 1376.0,
+  "oil_kg": 17.0,
+  "max_fuel_kg": 225.0,
+  "takeoff_kg": 2000.0,
+  "payload_kg": 0.0,
+  "payload_note": "default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "i-16_chung_28": {
+  "empty_kg": 1286.0,
+  "oil_kg": 16.0,
+  "max_fuel_kg": 150.0,
+  "takeoff_kg": 1759.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn",
+   "su"
+  ]
+ },
+ "i-16_type10": {
+  "empty_kg": 1431.0,
+  "oil_kg": 16.0,
+  "max_fuel_kg": 150.0,
+  "takeoff_kg": 1916.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn",
+   "su"
+  ]
+ },
+ "i-16_type17": {
+  "empty_kg": 1513.0,
+  "oil_kg": 16.0,
+  "max_fuel_kg": 150.0,
+  "takeoff_kg": 2010.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn",
+   "su"
+  ]
+ },
+ "i-16_type18": {
+  "empty_kg": 1546.0,
+  "oil_kg": 16.0,
+  "max_fuel_kg": 150.0,
+  "takeoff_kg": 2030.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "i-16_type24": {
+  "empty_kg": 1597.0,
+  "oil_kg": 16.0,
+  "max_fuel_kg": 150.0,
+  "takeoff_kg": 2082.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "i-16_type27": {
+  "empty_kg": 1511.0,
+  "oil_kg": 16.0,
+  "max_fuel_kg": 150.0,
+  "takeoff_kg": 2008.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "i-16_type28": {
+  "empty_kg": 1691.0,
+  "oil_kg": 16.0,
+  "max_fuel_kg": 150.0,
+  "takeoff_kg": 2188.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "i-16_type5": {
+  "empty_kg": 1237.9,
+  "oil_kg": 16.0,
+  "max_fuel_kg": 150.0,
+  "takeoff_kg": 1711.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn",
+   "su"
+  ]
+ },
+ "il_2_1941": {
+  "empty_kg": 4181.0,
+  "oil_kg": 35.0,
+  "max_fuel_kg": 470.0,
+  "takeoff_kg": 5800.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 54.8561,
+  "trees": [
+   "su"
+  ]
+ },
+ "il_2_37_1943": {
+  "empty_kg": 4838.0,
+  "oil_kg": 35.0,
+  "max_fuel_kg": 550.75,
+  "takeoff_kg": 6205.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "il_2_m82": {
+  "empty_kg": 4858.0,
+  "oil_kg": 50.0,
+  "max_fuel_kg": 550.0,
+  "takeoff_kg": 5722.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 67.0796,
+  "trees": [
+   "su"
+  ]
+ },
+ "il_28": {
+  "empty_kg": 12819.9,
+  "oil_kg": 31.0,
+  "max_fuel_kg": 6600.0,
+  "takeoff_kg": 22849.9,
+  "payload_kg": 0.0,
+  "payload_note": "12xfab100",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn",
+   "su"
+  ]
+ },
+ "il_28sh": {
+  "empty_kg": 12819.9,
+  "oil_kg": 31.0,
+  "max_fuel_kg": 6600.0,
+  "takeoff_kg": 22849.9,
+  "payload_kg": 1242.0,
+  "payload_note": "12xfab100: fab100_x12 1242kg",
+  "guns_kg": 230.14600000000002,
+  "trees": [
+   "su"
+  ]
+ },
+ "il_2m_1943": {
+  "empty_kg": 4916.0,
+  "oil_kg": 35.0,
+  "max_fuel_kg": 550.75,
+  "takeoff_kg": 6205.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 80.1046,
+  "trees": [
+   "su"
+  ]
+ },
+ "il_8": {
+  "empty_kg": 5488.0,
+  "oil_kg": 35.0,
+  "max_fuel_kg": 650.75,
+  "takeoff_kg": 7260.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "il-10": {
+  "empty_kg": 5142.0,
+  "oil_kg": 65.0,
+  "max_fuel_kg": 535.0,
+  "takeoff_kg": 6430.42,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 80.1046,
+  "trees": [
+   "su"
+  ]
+ },
+ "il-10_1946": {
+  "empty_kg": 5477.0,
+  "oil_kg": 60.0,
+  "max_fuel_kg": 535.0,
+  "takeoff_kg": 6576.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 134.692,
+  "trees": [
+   "cn",
+   "su"
+  ]
+ },
+ "il-2i": {
+  "empty_kg": 4181.0,
+  "oil_kg": 35.0,
+  "max_fuel_kg": 470.0,
+  "takeoff_kg": 5800.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 73.5361,
+  "trees": [
+   "su"
+  ]
+ },
+ "il-2m": {
+  "empty_kg": 4838.0,
+  "oil_kg": 35.0,
+  "max_fuel_kg": 650.75,
+  "takeoff_kg": 6355.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 80.1046,
+  "trees": [
+   "su"
+  ]
+ },
+ "il-2m_mstitel": {
+  "empty_kg": 4838.0,
+  "oil_kg": 35.0,
+  "max_fuel_kg": 650.75,
+  "takeoff_kg": 6355.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 80.1046,
+  "trees": [
+   "cn",
+   "su"
+  ]
+ },
+ "il-4": {
+  "empty_kg": 5915.0,
+  "oil_kg": 250.0,
+  "max_fuel_kg": 3000.0,
+  "takeoff_kg": 15000.0,
+  "payload_kg": 1035.0,
+  "payload_note": "il_4_default: fab100 1035kg",
+  "guns_kg": 20.0951,
+  "trees": [
+   "su"
+  ]
+ },
+ "itp-m1": {
+  "empty_kg": 2886.0,
+  "oil_kg": 56.0,
+  "max_fuel_kg": 613.0,
+  "takeoff_kg": 3752.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "j_10a": {
+  "empty_kg": 8300.0,
+  "oil_kg": 25.0,
+  "max_fuel_kg": 5945.0,
+  "takeoff_kg": 100000.0,
+  "payload_kg": 204.0,
+  "payload_note": "default: ptb_slot3 68kg + ptb_slot6 68kg + ptb_slot9 68kg",
+  "guns_kg": 157.3,
+  "trees": [
+   "cn"
+  ]
+ },
+ "j_10c": {
+  "empty_kg": 9045.0,
+  "oil_kg": 25.0,
+  "max_fuel_kg": 5945.0,
+  "takeoff_kg": 100000.0,
+  "payload_kg": 204.0,
+  "payload_note": "default: ptb_slot3 68kg + ptb_slot6 68kg + ptb_slot9 68kg",
+  "guns_kg": 157.3,
+  "trees": [
+   "cn"
+  ]
+ },
+ "j_11": {
+  "empty_kg": 16870.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 9400.0,
+  "takeoff_kg": 95750.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 206.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "j_11a": {
+  "empty_kg": 16870.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 9400.0,
+  "takeoff_kg": 95750.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 206.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "j_11b": {
+  "empty_kg": 16580.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 9400.0,
+  "takeoff_kg": 95750.0,
+  "payload_kg": 638.0,
+  "payload_note": "default: pl8_slot1_default 121kg + pl12_slot4_default 198kg + pl12_slot7_default 198kg + pl8_slot10_default 121kg",
+  "guns_kg": 206.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "j_15": {
+  "empty_kg": 17900.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 9400.0,
+  "takeoff_kg": 115750.0,
+  "payload_kg": 1672.0,
+  "payload_note": "default: pl8b_default_slot1 121kg + pl8b_slot2 121kg + pl12_slot3 198kg + pl12_slot5 198kg + pl12_slot6 198kg + pl12_slot7 198kg + pl12_slot8 198kg + pl12_slot10 198kg + pl8b_slot11 121kg + pl8b_default_slot12 121kg",
+  "guns_kg": 158.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "j_15t": {
+  "empty_kg": 18300.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 9800.0,
+  "takeoff_kg": 115750.0,
+  "payload_kg": 638.0,
+  "payload_note": "default: pl10_default_slot1 105kg + pl12a_default_slot4 214kg + pl12a_default_slot9 214kg + pl10_default_slot12 105kg",
+  "guns_kg": 158.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "j_16": {
+  "empty_kg": 17900.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 9400.0,
+  "takeoff_kg": 105750.0,
+  "payload_kg": 638.0,
+  "payload_note": "default: pl10_default_slot1 105kg + pl12a_default_slot4 214kg + pl12a_default_slot9 214kg + pl10_default_slot12 105kg",
+  "guns_kg": 206.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "j_35": {
+  "empty_kg": 13600.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 7500.0,
+  "takeoff_kg": 45750.0,
+  "payload_kg": 638.0,
+  "payload_note": "default: pl10_default_slot1 105kg + pl12a_default_slot4 214kg + pl12a_default_slot7 214kg + pl10_default_slot10 105kg",
+  "guns_kg": 8.64,
+  "trees": [
+   "cn"
+  ]
+ },
+ "j_7_mk2": {
+  "empty_kg": 5512.0,
+  "oil_kg": 11.9,
+  "max_fuel_kg": 2336.0,
+  "takeoff_kg": 9500.0,
+  "payload_kg": 70.0,
+  "payload_note": "default: ptb 70kg",
+  "guns_kg": 183.16,
+  "trees": [
+   "cn"
+  ]
+ },
+ "j_7d": {
+  "empty_kg": 5710.0,
+  "oil_kg": 11.9,
+  "max_fuel_kg": 3484.0,
+  "takeoff_kg": 9900.0,
+  "payload_kg": 388.0,
+  "payload_note": "default: ptb_490_slot1 70kg + pl7 89kg + ptb_490_slot3 70kg + pl7 89kg + ptb_490_slot5 70kg",
+  "guns_kg": 91.77999999999999,
+  "trees": [
+   "cn"
+  ]
+ },
+ "j_7e": {
+  "empty_kg": 5610.0,
+  "oil_kg": 11.9,
+  "max_fuel_kg": 3379.0,
+  "takeoff_kg": 9500.0,
+  "payload_kg": 199.6,
+  "payload_note": "default: ptb_490_slot1 70kg + ptb_800_slot3 60kg + ptb_490_slot5 70kg",
+  "guns_kg": 98.06,
+  "trees": [
+   "cn"
+  ]
+ },
+ "j_8b": {
+  "empty_kg": 9830.0,
+  "oil_kg": 27.0,
+  "max_fuel_kg": 6750.0,
+  "takeoff_kg": 16600.0,
+  "payload_kg": 204.0,
+  "payload_note": "default: ptb_slot1 68kg + ptb_slot4 68kg + ptb_slot7 68kg",
+  "guns_kg": 149.3,
+  "trees": [
+   "cn"
+  ]
+ },
+ "j_8f": {
+  "empty_kg": 9860.0,
+  "oil_kg": 27.0,
+  "max_fuel_kg": 6750.0,
+  "takeoff_kg": 16600.0,
+  "payload_kg": 204.0,
+  "payload_note": "default: ptb_slot1 68kg + ptb_slot4 68kg + ptb_slot7 68kg",
+  "guns_kg": 156.86,
+  "trees": [
+   "cn"
+  ]
+ },
+ "j5n1": {
+  "empty_kg": 5819.0,
+  "oil_kg": 103.0,
+  "max_fuel_kg": 959.0,
+  "takeoff_kg": 7350.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "j6b": {
+  "empty_kg": 1136.0,
+  "oil_kg": 25.0,
+  "max_fuel_kg": 240.0,
+  "takeoff_kg": 1500.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "j6k1": {
+  "empty_kg": 3216.0,
+  "oil_kg": 82.62,
+  "max_fuel_kg": 536.55,
+  "takeoff_kg": 4370.0,
+  "payload_kg": 0.0,
+  "payload_note": "default",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "j7w1": {
+  "empty_kg": 3990.0,
+  "oil_kg": 47.0,
+  "max_fuel_kg": 588.0,
+  "takeoff_kg": 5400.0,
+  "payload_kg": 0.0,
+  "payload_note": "default",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "j8m1": {
+  "empty_kg": 1610.0,
+  "oil_kg": 0.0,
+  "max_fuel_kg": 2030.0,
+  "takeoff_kg": 4000.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "jf_17": {
+  "empty_kg": 6590.0,
+  "oil_kg": 11.9,
+  "max_fuel_kg": 4757.0,
+  "takeoff_kg": 12500.0,
+  "payload_kg": 204.0,
+  "payload_note": "default: ptb_slot3 68kg + ptb_slot4 68kg + ptb_slot5 68kg",
+  "guns_kg": 149.3,
+  "trees": [
+   "cn"
+  ]
+ },
+ "jh_7": {
+  "empty_kg": 15050.0,
+  "oil_kg": 35.0,
+  "max_fuel_kg": 9912.0,
+  "takeoff_kg": 28475.0,
+  "payload_kg": 409.0,
+  "payload_note": "default: pl5b_wing 84kg + ptb_slot3 68kg + ptb_slot6 104kg + ptb_slot8 68kg + pl5b_wing 84kg",
+  "guns_kg": 169.3,
+  "trees": [
+   "cn"
+  ]
+ },
+ "jh_7a": {
+  "empty_kg": 14650.0,
+  "oil_kg": 35.0,
+  "max_fuel_kg": 9912.0,
+  "takeoff_kg": 28900.0,
+  "payload_kg": 240.0,
+  "payload_note": "default: ptb_slot3 68kg + ptb_slot6 104kg + ptb_slot8 68kg",
+  "guns_kg": 169.3,
+  "trees": [
+   "cn"
+  ]
+ },
+ "jh_7a2": {
+  "empty_kg": 14650.0,
+  "oil_kg": 35.0,
+  "max_fuel_kg": 9912.0,
+  "takeoff_kg": 28900.0,
+  "payload_kg": 240.0,
+  "payload_note": "default: ptb_slot4 68kg + ptb_slot7 104kg + ptb_slot9 68kg",
+  "guns_kg": 169.3,
+  "trees": [
+   "cn"
+  ]
+ },
+ "ka_29": {
+  "empty_kg": 8050.0,
+  "oil_kg": 63.0,
+  "max_fuel_kg": 2560.0,
+  "takeoff_kg": 11500.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 157.71640000000002,
+  "trees": [
+   "su"
+  ]
+ },
+ "ka_50": {
+  "empty_kg": 7920.0,
+  "oil_kg": 58.0,
+  "max_fuel_kg": 1490.0,
+  "takeoff_kg": 10800.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 261.52,
+  "trees": [
+   "su"
+  ]
+ },
+ "ka_52": {
+  "empty_kg": 8320.0,
+  "oil_kg": 58.0,
+  "max_fuel_kg": 1490.0,
+  "takeoff_kg": 11200.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 736.56,
+  "trees": [
+   "su"
+  ]
+ },
+ "ki_43_3_ko": {
+  "empty_kg": 2000.0,
+  "oil_kg": 31.0,
+  "max_fuel_kg": 396.0,
+  "takeoff_kg": 3050.0,
+  "payload_kg": 0.0,
+  "payload_note": "ki_43_2_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "ki_44_2_hei": {
+  "empty_kg": 2099.0,
+  "oil_kg": 50.0,
+  "max_fuel_kg": 378.75,
+  "takeoff_kg": 3000.0,
+  "payload_kg": 0.0,
+  "payload_note": "ki_43_2_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "ki_61_1a_otsu": {
+  "empty_kg": 2530.0,
+  "oil_kg": 32.0,
+  "max_fuel_kg": 414.503,
+  "takeoff_kg": 3130.0,
+  "payload_kg": 0.0,
+  "payload_note": "ki_61_otsu_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "ki_84_hei": {
+  "empty_kg": 2845.0,
+  "oil_kg": 77.64,
+  "max_fuel_kg": 407.11,
+  "takeoff_kg": 3800.0,
+  "payload_kg": 0.0,
+  "payload_note": "ki_84_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "kor_1": {
+  "empty_kg": 1800.0,
+  "oil_kg": 27.0,
+  "max_fuel_kg": 619.0,
+  "takeoff_kg": 2626.0,
+  "payload_kg": 0.0,
+  "payload_note": "bombs_fab_100",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "kor_2": {
+  "empty_kg": 2136.0,
+  "oil_kg": 32.0,
+  "max_fuel_kg": 400.0,
+  "takeoff_kg": 3468.0,
+  "payload_kg": 0.0,
+  "payload_note": "default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "la_174": {
+  "empty_kg": 2671.0,
+  "oil_kg": 10.0,
+  "max_fuel_kg": 900.0,
+  "takeoff_kg": 3870.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "la_200_toriy": {
+  "empty_kg": 7700.0,
+  "oil_kg": 15.0,
+  "max_fuel_kg": 2554.0,
+  "takeoff_kg": 12500.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "la-11": {
+  "empty_kg": 2981.0,
+  "oil_kg": 70.0,
+  "max_fuel_kg": 544.0,
+  "takeoff_kg": 3996.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn",
+   "su"
+  ]
+ },
+ "la-15": {
+  "empty_kg": 2790.0,
+  "oil_kg": 10.0,
+  "max_fuel_kg": 900.0,
+  "takeoff_kg": 3870.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "la-5_type37_early": {
+  "empty_kg": 2718.92,
+  "oil_kg": 46.0,
+  "max_fuel_kg": 345.0,
+  "takeoff_kg": 3232.92,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "la-5f_type_39": {
+  "empty_kg": 2741.92,
+  "oil_kg": 46.0,
+  "max_fuel_kg": 345.0,
+  "takeoff_kg": 3255.92,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "la-5fn": {
+  "empty_kg": 2879.96,
+  "oil_kg": 46.0,
+  "max_fuel_kg": 334.0,
+  "takeoff_kg": 3349.96,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "la-7": {
+  "empty_kg": 2780.5,
+  "oil_kg": 42.0,
+  "max_fuel_kg": 330.0,
+  "takeoff_kg": 3275.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "la-7b-20": {
+  "empty_kg": 2838.0,
+  "oil_kg": 42.0,
+  "max_fuel_kg": 303.0,
+  "takeoff_kg": 3310.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "la-9": {
+  "empty_kg": 2727.0,
+  "oil_kg": 43.3,
+  "max_fuel_kg": 503.7,
+  "takeoff_kg": 3875.88,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn",
+   "su"
+  ]
+ },
+ "lagg_3_8": {
+  "empty_kg": 2822.0,
+  "oil_kg": 35.0,
+  "max_fuel_kg": 410.5,
+  "takeoff_kg": 3380.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "lagg_gu-37": {
+  "empty_kg": 2644.0,
+  "oil_kg": 35.0,
+  "max_fuel_kg": 0.0,
+  "takeoff_kg": 3160.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "lagg-3-1": {
+  "empty_kg": 2644.0,
+  "oil_kg": 35.0,
+  "max_fuel_kg": 0.0,
+  "takeoff_kg": 3160.0,
+  "payload_kg": 0.0,
+  "payload_note": "lagg_3_1_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "lagg-3-11": {
+  "empty_kg": 2781.0,
+  "oil_kg": 35.0,
+  "max_fuel_kg": 211.0,
+  "takeoff_kg": 3480.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 24.1995,
+  "trees": [
+   "cn",
+   "su"
+  ]
+ },
+ "lagg-3-23": {
+  "empty_kg": 2840.0,
+  "oil_kg": 35.0,
+  "max_fuel_kg": 211.0,
+  "takeoff_kg": 3380.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 24.1995,
+  "trees": [
+   "su"
+  ]
+ },
+ "lagg-3-29": {
+  "empty_kg": 2644.0,
+  "oil_kg": 35.0,
+  "max_fuel_kg": 0.0,
+  "takeoff_kg": 3160.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 24.1995,
+  "trees": [
+   "su"
+  ]
+ },
+ "lagg-3-34": {
+  "empty_kg": 2838.0,
+  "oil_kg": 35.0,
+  "max_fuel_kg": 211.0,
+  "takeoff_kg": 3363.0,
+  "payload_kg": 0.0,
+  "payload_note": "lagg_3_34_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "lagg-3-35": {
+  "empty_kg": 2640.0,
+  "oil_kg": 35.0,
+  "max_fuel_kg": 211.0,
+  "takeoff_kg": 3160.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 24.1995,
+  "trees": [
+   "su"
+  ]
+ },
+ "lagg-3-4": {
+  "empty_kg": 2838.0,
+  "oil_kg": 35.0,
+  "max_fuel_kg": 350.0,
+  "takeoff_kg": 3400.0,
+  "payload_kg": 0.0,
+  "payload_note": "lagg_3_4_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "lagg-3-66": {
+  "empty_kg": 2490.0,
+  "oil_kg": 35.0,
+  "max_fuel_kg": 211.0,
+  "takeoff_kg": 2990.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 24.1995,
+  "trees": [
+   "su"
+  ]
+ },
+ "lagg-3-8": {
+  "empty_kg": 2890.0,
+  "oil_kg": 35.0,
+  "max_fuel_kg": 350.0,
+  "takeoff_kg": 3380.0,
+  "payload_kg": 0.0,
+  "payload_note": "lagg_3_8_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "lagg-i-301": {
+  "empty_kg": 2834.0,
+  "oil_kg": 35.0,
+  "max_fuel_kg": 275.444,
+  "takeoff_kg": 3280.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 46.8631,
+  "trees": [
+   "su"
+  ]
+ },
+ "li-2": {
+  "empty_kg": 8994.0,
+  "oil_kg": 160.0,
+  "max_fuel_kg": 1160.0,
+  "takeoff_kg": 10700.0,
+  "payload_kg": 0.0,
+  "payload_note": "default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "li-2_1938": {
+  "empty_kg": 8994.0,
+  "oil_kg": 160.0,
+  "max_fuel_kg": 1160.0,
+  "takeoff_kg": 10700.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "mbr-2": {
+  "empty_kg": 3036.0,
+  "oil_kg": 112.0,
+  "max_fuel_kg": 812.2,
+  "takeoff_kg": 5000.0,
+  "payload_kg": 0.0,
+  "payload_note": "8xfab50",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "mi_24a": {
+  "empty_kg": 8300.0,
+  "oil_kg": 52.2,
+  "max_fuel_kg": 1790.0,
+  "takeoff_kg": 11500.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 44.599500000000006,
+  "trees": [
+   "su"
+  ]
+ },
+ "mi_24p": {
+  "empty_kg": 8690.0,
+  "oil_kg": 52.2,
+  "max_fuel_kg": 1790.0,
+  "takeoff_kg": 11500.0,
+  "payload_kg": 260.4,
+  "payload_note": "default: 9m114 30kg + b8m1 100kg + b8m1 100kg + 9m114 30kg",
+  "guns_kg": 457.66799999999995,
+  "trees": [
+   "su"
+  ]
+ },
+ "mi_24p_german": {
+  "empty_kg": 8690.0,
+  "oil_kg": 52.2,
+  "max_fuel_kg": 1790.0,
+  "takeoff_kg": 11500.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 457.66799999999995,
+  "trees": [
+   "su"
+  ]
+ },
+ "mi_24v": {
+  "empty_kg": 8670.0,
+  "oil_kg": 52.2,
+  "max_fuel_kg": 1790.0,
+  "takeoff_kg": 11500.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 360.37799999999993,
+  "trees": [
+   "su"
+  ]
+ },
+ "mi_28a_sweden": {
+  "empty_kg": 8570.0,
+  "oil_kg": 52.2,
+  "max_fuel_kg": 1520.0,
+  "takeoff_kg": 11500.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 161.51999999999998,
+  "trees": [
+   "su"
+  ]
+ },
+ "mi_28n": {
+  "empty_kg": 8700.0,
+  "oil_kg": 52.2,
+  "max_fuel_kg": 1520.0,
+  "takeoff_kg": 11500.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 161.51999999999998,
+  "trees": [
+   "su"
+  ]
+ },
+ "mi_28nm": {
+  "empty_kg": 8900.0,
+  "oil_kg": 52.2,
+  "max_fuel_kg": 1520.0,
+  "takeoff_kg": 11500.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 323.03999999999996,
+  "trees": [
+   "su"
+  ]
+ },
+ "mi_35m": {
+  "empty_kg": 8550.0,
+  "oil_kg": 52.2,
+  "max_fuel_kg": 1790.0,
+  "takeoff_kg": 11500.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 587.9199999999998,
+  "trees": [
+   "su"
+  ]
+ },
+ "mi_35m_pakistan": {
+  "empty_kg": 8550.0,
+  "oil_kg": 52.2,
+  "max_fuel_kg": 1790.0,
+  "takeoff_kg": 11500.0,
+  "payload_kg": 323.2,
+  "payload_note": "default: b8m1 100kg + b8m1 100kg + 9m120_x8 123kg（未识别:9m39_4x_igla）",
+  "guns_kg": 587.9199999999998,
+  "trees": [
+   "su"
+  ]
+ },
+ "mi_35p": {
+  "empty_kg": 8690.0,
+  "oil_kg": 52.2,
+  "max_fuel_kg": 1790.0,
+  "takeoff_kg": 11900.0,
+  "payload_kg": 323.0,
+  "payload_note": "default: 9m120_x4_left 123kg + b8m1_slot2 100kg + b8m1_slot3 100kg",
+  "guns_kg": 440.9399999999999,
+  "trees": [
+   "su"
+  ]
+ },
+ "mi_4av": {
+  "empty_kg": 5900.0,
+  "oil_kg": 7.0,
+  "max_fuel_kg": 825.0,
+  "takeoff_kg": 7550.0,
+  "payload_kg": 312.0,
+  "payload_note": "default: ub16 52kg + ub16 52kg + ub16 52kg + ub16 52kg + ub16 52kg + ub16 52kg",
+  "guns_kg": 9.9495,
+  "trees": [
+   "su"
+  ]
+ },
+ "mi_8amtsh": {
+  "empty_kg": 6900.0,
+  "oil_kg": 70.0,
+  "max_fuel_kg": 2092.0,
+  "takeoff_kg": 12500.0,
+  "payload_kg": 600.0,
+  "payload_note": "default: b8m1 100kg + b8m1 100kg + b8m1 100kg + b8m1 100kg + b8m1 100kg + b8m1 100kg",
+  "guns_kg": 27.454099999999997,
+  "trees": [
+   "su"
+  ]
+ },
+ "mi_8amtsh_vn": {
+  "empty_kg": 7500.0,
+  "oil_kg": 70.0,
+  "max_fuel_kg": 2092.0,
+  "takeoff_kg": 13000.0,
+  "payload_kg": 400.0,
+  "payload_note": "default: b8m1 100kg + b8m1 100kg + b8m1 100kg + b8m1 100kg",
+  "guns_kg": 94.15800000000002,
+  "trees": [
+   "su"
+  ]
+ },
+ "mi_8tb": {
+  "empty_kg": 6900.0,
+  "oil_kg": 70.0,
+  "max_fuel_kg": 1440.0,
+  "takeoff_kg": 12000.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 34.6995,
+  "trees": [
+   "su"
+  ]
+ },
+ "mi_8tv": {
+  "empty_kg": 6900.0,
+  "oil_kg": 70.0,
+  "max_fuel_kg": 1440.0,
+  "takeoff_kg": 12000.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 34.6995,
+  "trees": [
+   "su"
+  ]
+ },
+ "mi-35": {
+  "empty_kg": 8550.0,
+  "oil_kg": 52.2,
+  "max_fuel_kg": 1790.0,
+  "takeoff_kg": 11500.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig_21_2000_iaf": {
+  "empty_kg": 6030.0,
+  "oil_kg": 12.0,
+  "max_fuel_kg": 3588.0,
+  "takeoff_kg": 10000.0,
+  "payload_kg": 301.6,
+  "payload_note": "default: python3_default 121kg + ptb_800_slot3 60kg + python3_default 121kg",
+  "guns_kg": 142.26,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig_21_bis_finland": {
+  "empty_kg": 6030.0,
+  "oil_kg": 12.0,
+  "max_fuel_kg": 3056.0,
+  "takeoff_kg": 10000.0,
+  "payload_kg": 59.6,
+  "payload_note": "default: ptb_800_slot3 60kg",
+  "guns_kg": 100.25999999999999,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig_23bn": {
+  "empty_kg": 10800.0,
+  "oil_kg": 15.0,
+  "max_fuel_kg": 5320.0,
+  "takeoff_kg": 20000.0,
+  "payload_kg": 59.6,
+  "payload_note": "default: ptb 60kg",
+  "guns_kg": 155.2,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig_23m": {
+  "empty_kg": 11050.0,
+  "oil_kg": 15.0,
+  "max_fuel_kg": 4750.0,
+  "takeoff_kg": 20000.0,
+  "payload_kg": 59.6,
+  "payload_note": "default: ptb 60kg",
+  "guns_kg": 85.69999999999999,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig_23mf": {
+  "empty_kg": 11050.0,
+  "oil_kg": 15.0,
+  "max_fuel_kg": 4750.0,
+  "takeoff_kg": 20000.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig_23ml": {
+  "empty_kg": 10600.0,
+  "oil_kg": 15.0,
+  "max_fuel_kg": 4350.0,
+  "takeoff_kg": 20000.0,
+  "payload_kg": 635.6,
+  "payload_note": "default: r_24r 244kg + r_60m 44kg + ptb 60kg + r_60m 44kg + r_24r 244kg",
+  "guns_kg": 145.7,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig_23mld": {
+  "empty_kg": 10600.0,
+  "oil_kg": 15.0,
+  "max_fuel_kg": 4350.0,
+  "takeoff_kg": 20000.0,
+  "payload_kg": 59.6,
+  "payload_note": "default: ptb 60kg",
+  "guns_kg": 145.7,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig_25pd": {
+  "empty_kg": 18850.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 19200.0,
+  "takeoff_kg": 145750.0,
+  "payload_kg": 998.0,
+  "payload_note": "default: r_40rd_default_slot2 465kg + ptb 68kg + r_40rd_default_slot4 465kg（未识别:p_62_2_l_r_60m_x2,p_62_2_r_r_60m_x2）",
+  "guns_kg": 5.76,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig_27k": {
+  "empty_kg": 11500.0,
+  "oil_kg": 15.0,
+  "max_fuel_kg": 5535.0,
+  "takeoff_kg": 20000.0,
+  "payload_kg": 59.6,
+  "payload_note": "default: ptb 60kg",
+  "guns_kg": 326.18000000000006,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig_27m": {
+  "empty_kg": 11500.0,
+  "oil_kg": 15.0,
+  "max_fuel_kg": 5535.0,
+  "takeoff_kg": 20000.0,
+  "payload_kg": 59.6,
+  "payload_note": "default: ptb 60kg",
+  "guns_kg": 326.18000000000006,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig_29_9_12g": {
+  "empty_kg": 10950.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 4478.0,
+  "takeoff_kg": 45750.0,
+  "payload_kg": 116.0,
+  "payload_note": "default: ptb 116kg",
+  "guns_kg": 115.4,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig_29_9_13": {
+  "empty_kg": 11010.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 4628.0,
+  "takeoff_kg": 45750.0,
+  "payload_kg": 116.0,
+  "payload_note": "default: ptb 116kg",
+  "guns_kg": 115.4,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig_29kr_9_41r": {
+  "empty_kg": 12500.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 10835.0,
+  "takeoff_kg": 45750.0,
+  "payload_kg": 913.5999999999999,
+  "payload_note": "default: r73_default 105kg + r77_default 175kg + ptb_slot3 59kg + ptb_slot4 59kg + ptb_slot5 116kg + ptb_slot6 59kg + ptb_slot7 59kg + r77_default 175kg + r73_default 105kg",
+  "guns_kg": 174.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig_3_series_1_15": {
+  "empty_kg": 2780.0,
+  "oil_kg": 56.0,
+  "max_fuel_kg": 335.0,
+  "takeoff_kg": 3718.0,
+  "payload_kg": 0.0,
+  "payload_note": "default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig_3_series_1_15_bk_pod": {
+  "empty_kg": 2920.0,
+  "oil_kg": 56.0,
+  "max_fuel_kg": 335.0,
+  "takeoff_kg": 3718.0,
+  "payload_kg": 0.0,
+  "payload_note": "mig_3_series_1_15_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig_3_series_34": {
+  "empty_kg": 2798.0,
+  "oil_kg": 56.0,
+  "max_fuel_kg": 335.0,
+  "takeoff_kg": 3718.0,
+  "payload_kg": 0.0,
+  "payload_note": "default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig_3_series_pod": {
+  "empty_kg": 2870.0,
+  "oil_kg": 35.0,
+  "max_fuel_kg": 0.0,
+  "takeoff_kg": 3510.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig_35": {
+  "empty_kg": 11300.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 10835.0,
+  "takeoff_kg": 45750.0,
+  "payload_kg": 706.0,
+  "payload_note": "default: r73_default 105kg + r77_default 190kg + ptb_slot6 116kg + r77_default 190kg + r73_default 105kg",
+  "guns_kg": 154.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig-15": {
+  "empty_kg": 3648.0,
+  "oil_kg": 0.0,
+  "max_fuel_kg": 1162.0,
+  "takeoff_kg": 5485.0,
+  "payload_kg": 0.0,
+  "payload_note": "mig_15bis_nr23_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig-15_ns23": {
+  "empty_kg": 3508.0,
+  "oil_kg": 0.0,
+  "max_fuel_kg": 1210.0,
+  "takeoff_kg": 5485.0,
+  "payload_kg": 0.0,
+  "payload_note": "mig_15bis_nr23_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig-15bis_ish": {
+  "empty_kg": 3768.0,
+  "oil_kg": 0.0,
+  "max_fuel_kg": 1162.0,
+  "takeoff_kg": 6100.0,
+  "payload_kg": 0.0,
+  "payload_note": "mig_15bis_ish_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn",
+   "su"
+  ]
+ },
+ "mig-17": {
+  "empty_kg": 3868.0,
+  "oil_kg": 0.0,
+  "max_fuel_kg": 1172.0,
+  "takeoff_kg": 5485.0,
+  "payload_kg": 0.0,
+  "payload_note": "mig_17_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig-17f": {
+  "empty_kg": 4022.0,
+  "oil_kg": 0.0,
+  "max_fuel_kg": 1172.0,
+  "takeoff_kg": 5485.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig-17p_lim_5p": {
+  "empty_kg": 4022.0,
+  "oil_kg": 0.0,
+  "max_fuel_kg": 1171.0,
+  "takeoff_kg": 5485.0,
+  "payload_kg": 0.0,
+  "payload_note": "mig_17_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn",
+   "su"
+  ]
+ },
+ "mig-19": {
+  "empty_kg": 5750.0,
+  "oil_kg": 13.0,
+  "max_fuel_kg": 1800.0,
+  "takeoff_kg": 49100.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig-19j_6a": {
+  "empty_kg": 5750.0,
+  "oil_kg": 13.0,
+  "max_fuel_kg": 1800.0,
+  "takeoff_kg": 49100.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 191.51999999999998,
+  "trees": [
+   "cn",
+   "su"
+  ]
+ },
+ "mig-19s": {
+  "empty_kg": 5447.0,
+  "oil_kg": 13.0,
+  "max_fuel_kg": 1800.0,
+  "takeoff_kg": 48832.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 283.5,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig-21_bis": {
+  "empty_kg": 6030.0,
+  "oil_kg": 12.0,
+  "max_fuel_kg": 3588.0,
+  "takeoff_kg": 10000.0,
+  "payload_kg": 210.0,
+  "payload_note": "mig_21_bis_default: ptb_490_slot1 70kg + ptb_490_slot3 70kg + ptb_490_slot5 70kg",
+  "guns_kg": 100.25999999999999,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig-21_bis_lazur": {
+  "empty_kg": 6030.0,
+  "oil_kg": 12.0,
+  "max_fuel_kg": 3588.0,
+  "takeoff_kg": 10000.0,
+  "payload_kg": 220.60000000000002,
+  "payload_note": "mig_21_bis_lazur_default: r3r_default 75kg + ptb_490_slot3 70kg + r3r_default 75kg（未识别:p_62_2_l_r_60mk_x2,p_62_2_r_r_60mk_x2）",
+  "guns_kg": 100.25999999999999,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig-21_bison": {
+  "empty_kg": 6030.0,
+  "oil_kg": 12.0,
+  "max_fuel_kg": 3588.0,
+  "takeoff_kg": 10000.0,
+  "payload_kg": 716.0,
+  "payload_note": "mig_21_bison_default: ptb_490_slot1 70kg + r27r 253kg + ptb_490_slot3 70kg + r27r 253kg + ptb_490_slot5 70kg",
+  "guns_kg": 145.7,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig-21_f13": {
+  "empty_kg": 5110.0,
+  "oil_kg": 11.9,
+  "max_fuel_kg": 2426.0,
+  "takeoff_kg": 9500.0,
+  "payload_kg": 70.0,
+  "payload_note": "mig_21_f13_default: ptb 70kg",
+  "guns_kg": 90.5,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig-21_pfm": {
+  "empty_kg": 5590.0,
+  "oil_kg": 11.9,
+  "max_fuel_kg": 2556.0,
+  "takeoff_kg": 9500.0,
+  "payload_kg": 10100.0,
+  "payload_note": "mig_21_pfm_default: gsh_23l_common 10100kg",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig-21_s": {
+  "empty_kg": 5860.0,
+  "oil_kg": 11.9,
+  "max_fuel_kg": 3484.0,
+  "takeoff_kg": 9900.0,
+  "payload_kg": 10401.199999999999,
+  "payload_note": "mig_21_s_default: r3r 75kg + r3s_default 75kg + gsh_23l_common 10100kg + r3s_default 75kg + r3r 75kg",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig-21_smt": {
+  "empty_kg": 5950.0,
+  "oil_kg": 11.9,
+  "max_fuel_kg": 3853.0,
+  "takeoff_kg": 9900.0,
+  "payload_kg": 210.0,
+  "payload_note": "mig_21_smt_default: ptb_490_slot1 70kg + ptb_490_slot3 70kg + ptb_490_slot5 70kg",
+  "guns_kg": 85.69999999999999,
+  "trees": [
+   "su"
+  ]
+ },
+ "mig-9": {
+  "empty_kg": 3505.0,
+  "oil_kg": 45.0,
+  "max_fuel_kg": 1289.0,
+  "takeoff_kg": 5044.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn",
+   "su"
+  ]
+ },
+ "mig-9_ussr": {
+  "empty_kg": 3655.0,
+  "oil_kg": 45.0,
+  "max_fuel_kg": 1289.0,
+  "takeoff_kg": 5590.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "mirage_2000_5ei": {
+  "empty_kg": 7370.0,
+  "oil_kg": 10.0,
+  "max_fuel_kg": 4205.0,
+  "takeoff_kg": 13000.0,
+  "payload_kg": 105.0,
+  "payload_note": "mirage_2000_5f_default: ptb 105kg",
+  "guns_kg": 650.36,
+  "trees": [
+   "cn"
+  ]
+ },
+ "nt_b_52h": {
+  "empty_kg": 78100.0,
+  "oil_kg": 60.0,
+  "max_fuel_kg": 141600.0,
+  "takeoff_kg": 255000.0,
+  "payload_kg": 0.0,
+  "payload_note": "default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "nt_tu_95m": {
+  "empty_kg": 83122.0,
+  "oil_kg": 600.0,
+  "max_fuel_kg": 84960.0,
+  "takeoff_kg": 182000.0,
+  "payload_kg": 0.0,
+  "payload_note": "default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "p-39k_1": {
+  "empty_kg": 2955.5,
+  "oil_kg": 32.0,
+  "max_fuel_kg": 326.6,
+  "takeoff_kg": 3470.0,
+  "payload_kg": 0.0,
+  "payload_note": "p_39_n_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "p-39n": {
+  "empty_kg": 2940.8,
+  "oil_kg": 39.0,
+  "max_fuel_kg": 236.775,
+  "takeoff_kg": 4672.0,
+  "payload_kg": 0.0,
+  "payload_note": "p_39_n_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "p-39q_15": {
+  "empty_kg": 2786.8,
+  "oil_kg": 25.3,
+  "max_fuel_kg": 334.0,
+  "takeoff_kg": 4672.0,
+  "payload_kg": 0.0,
+  "payload_note": "p_39_q_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "p-39q_25": {
+  "empty_kg": 2786.8,
+  "oil_kg": 25.3,
+  "max_fuel_kg": 334.0,
+  "takeoff_kg": 4672.0,
+  "payload_kg": 0.0,
+  "payload_note": "p_39_q_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "p-39q_5": {
+  "empty_kg": 2910.0,
+  "oil_kg": 28.1,
+  "max_fuel_kg": 236.76,
+  "takeoff_kg": 4672.0,
+  "payload_kg": 0.0,
+  "payload_note": "p_39_q_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "p-40c_china": {
+  "empty_kg": 2983.0,
+  "oil_kg": 54.4,
+  "max_fuel_kg": 370.0,
+  "takeoff_kg": 3719.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "p-47d_16_re": {
+  "empty_kg": 4865.0,
+  "oil_kg": 97.5,
+  "max_fuel_kg": 843.15,
+  "takeoff_kg": 9535.3,
+  "payload_kg": 0.0,
+  "payload_note": "p-47d_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "p-47d_22_re": {
+  "empty_kg": 4865.0,
+  "oil_kg": 97.5,
+  "max_fuel_kg": 843.15,
+  "takeoff_kg": 9535.3,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 318.83356200000003,
+  "trees": [
+   "cn"
+  ]
+ },
+ "p-47d_23_re": {
+  "empty_kg": 4865.0,
+  "oil_kg": 97.5,
+  "max_fuel_kg": 843.15,
+  "takeoff_kg": 9535.3,
+  "payload_kg": 0.0,
+  "payload_note": "p-47d_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "p-47d_ussr": {
+  "empty_kg": 4995.0,
+  "oil_kg": 97.5,
+  "max_fuel_kg": 1033.1,
+  "takeoff_kg": 9535.3,
+  "payload_kg": 0.0,
+  "payload_note": "p-47d_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "p-51c-11-nt_china": {
+  "empty_kg": 3484.0,
+  "oil_kg": 42.6,
+  "max_fuel_kg": 734.0,
+  "takeoff_kg": 5085.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 141.9677318,
+  "trees": [
+   "cn"
+  ]
+ },
+ "p-51d-20-na": {
+  "empty_kg": 3694.0,
+  "oil_kg": 42.6,
+  "max_fuel_kg": 734.0,
+  "takeoff_kg": 5102.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 212.55502840000003,
+  "trees": [
+   "cn"
+  ]
+ },
+ "p-51d-5": {
+  "empty_kg": 3714.0,
+  "oil_kg": 42.6,
+  "max_fuel_kg": 734.0,
+  "takeoff_kg": 5102.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 220.4864144,
+  "trees": [
+   "cn"
+  ]
+ },
+ "p-63a-10": {
+  "empty_kg": 3431.0,
+  "oil_kg": 32.7,
+  "max_fuel_kg": 344.0,
+  "takeoff_kg": 4796.0,
+  "payload_kg": 0.0,
+  "payload_note": "p_63a_10_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "p-63a-5": {
+  "empty_kg": 3249.0,
+  "oil_kg": 32.7,
+  "max_fuel_kg": 370.0,
+  "takeoff_kg": 4756.0,
+  "payload_kg": 0.0,
+  "payload_note": "p_63a_5_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "p-63c-5": {
+  "empty_kg": 3471.0,
+  "oil_kg": 32.7,
+  "max_fuel_kg": 344.0,
+  "takeoff_kg": 4796.0,
+  "payload_kg": 0.0,
+  "payload_note": "p_63c_5_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "pb4y-2": {
+  "empty_kg": 18338.0,
+  "oil_kg": 449.0,
+  "max_fuel_kg": 6434.02,
+  "takeoff_kg": 29025.0,
+  "payload_kg": 0.0,
+  "payload_note": "20x100lbs_bombs",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "pb4y-2_china": {
+  "empty_kg": 18338.0,
+  "oil_kg": 449.0,
+  "max_fuel_kg": 6434.02,
+  "takeoff_kg": 29025.0,
+  "payload_kg": 0.0,
+  "payload_note": "pb4y-2_20x100lbs_bombs",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "pby-5a": {
+  "empty_kg": 8522.0,
+  "oil_kg": 375.0,
+  "max_fuel_kg": 3424.0,
+  "takeoff_kg": 15582.0,
+  "payload_kg": 798.3999999999999,
+  "payload_note": "pby_5_16x100lbs: us_100lb 50kg + us_100lb_left 50kg + us_100lb_x6_left 299kg + us_100lb_x6_right 299kg + us_100lb_right 50kg + us_100lb 50kg",
+  "guns_kg": 52.785187306,
+  "trees": [
+   "su"
+  ]
+ },
+ "pe-2-1": {
+  "empty_kg": 6002.0,
+  "oil_kg": 143.0,
+  "max_fuel_kg": 1110.55,
+  "takeoff_kg": 8500.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 23.913199999999996,
+  "trees": [
+   "su"
+  ]
+ },
+ "pe-2-110": {
+  "empty_kg": 6340.0,
+  "oil_kg": 143.0,
+  "max_fuel_kg": 1110.55,
+  "takeoff_kg": 8900.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 33.98415,
+  "trees": [
+   "su"
+  ]
+ },
+ "pe-2-205": {
+  "empty_kg": 6417.0,
+  "oil_kg": 120.0,
+  "max_fuel_kg": 1110.55,
+  "takeoff_kg": 8900.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 33.98415,
+  "trees": [
+   "su"
+  ]
+ },
+ "pe-2-31": {
+  "empty_kg": 6407.0,
+  "oil_kg": 143.0,
+  "max_fuel_kg": 1110.55,
+  "takeoff_kg": 8500.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 32.2217,
+  "trees": [
+   "su"
+  ]
+ },
+ "pe-2-359": {
+  "empty_kg": 6417.0,
+  "oil_kg": 120.0,
+  "max_fuel_kg": 1110.55,
+  "takeoff_kg": 8900.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 33.98415,
+  "trees": [
+   "su"
+  ]
+ },
+ "pe-2-83": {
+  "empty_kg": 6340.0,
+  "oil_kg": 143.0,
+  "max_fuel_kg": 1110.55,
+  "takeoff_kg": 8900.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 33.98415,
+  "trees": [
+   "su"
+  ]
+ },
+ "pe-3": {
+  "empty_kg": 5996.0,
+  "oil_kg": 143.0,
+  "max_fuel_kg": 1680.0,
+  "takeoff_kg": 8230.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 31.4061,
+  "trees": [
+   "su"
+  ]
+ },
+ "pe-3_bis": {
+  "empty_kg": 5940.0,
+  "oil_kg": 143.0,
+  "max_fuel_kg": 1680.0,
+  "takeoff_kg": 8200.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 56.856049999999996,
+  "trees": [
+   "su"
+  ]
+ },
+ "pe-3_early": {
+  "empty_kg": 5830.0,
+  "oil_kg": 143.0,
+  "max_fuel_kg": 1680.0,
+  "takeoff_kg": 8070.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 27.013149999999996,
+  "trees": [
+   "su"
+  ]
+ },
+ "pe-8_m82": {
+  "empty_kg": 20414.0,
+  "oil_kg": 300.0,
+  "max_fuel_kg": 4095.0,
+  "takeoff_kg": 36000.0,
+  "payload_kg": 0.0,
+  "payload_note": "pe_8_32xfab50",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "po_2op_event": {
+  "empty_kg": 379.0,
+  "oil_kg": 17.0,
+  "max_fuel_kg": 232.0,
+  "takeoff_kg": 1489.0,
+  "payload_kg": 0.0,
+  "payload_note": "default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "po-2": {
+  "empty_kg": 761.0,
+  "oil_kg": 12.0,
+  "max_fuel_kg": 95.0,
+  "takeoff_kg": 1450.0,
+  "payload_kg": 298.56,
+  "payload_note": "fab50: fab_50 50kg + fab_50 50kg + fab_50_x2 100kg + fab_50 50kg + fab_50 50kg",
+  "guns_kg": 3.82955,
+  "trees": [
+   "su"
+  ]
+ },
+ "po-2_nw": {
+  "empty_kg": 1687.0,
+  "oil_kg": 40.05,
+  "max_fuel_kg": 407.0,
+  "takeoff_kg": 2243.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "po-2m": {
+  "empty_kg": 761.0,
+  "oil_kg": 12.0,
+  "max_fuel_kg": 95.0,
+  "takeoff_kg": 1450.0,
+  "payload_kg": 199.04,
+  "payload_note": "fab50: fab_50 50kg + fab_50 50kg + fab_50 50kg + fab_50 50kg",
+  "guns_kg": 3.0178,
+  "trees": [
+   "su"
+  ]
+ },
+ "q_5_early": {
+  "empty_kg": 6350.0,
+  "oil_kg": 13.0,
+  "max_fuel_kg": 1662.0,
+  "takeoff_kg": 41800.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 42.108,
+  "trees": [
+   "cn"
+  ]
+ },
+ "q_5a": {
+  "empty_kg": 6490.0,
+  "oil_kg": 13.0,
+  "max_fuel_kg": 2827.0,
+  "takeoff_kg": 42500.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 47.867999999999995,
+  "trees": [
+   "cn"
+  ]
+ },
+ "q_5d": {
+  "empty_kg": 6500.0,
+  "oil_kg": 13.0,
+  "max_fuel_kg": 4037.0,
+  "takeoff_kg": 42500.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 47.867999999999995,
+  "trees": [
+   "cn"
+  ]
+ },
+ "q_5l": {
+  "empty_kg": 6495.0,
+  "oil_kg": 13.0,
+  "max_fuel_kg": 2827.0,
+  "takeoff_kg": 42500.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 47.867999999999995,
+  "trees": [
+   "cn"
+  ]
+ },
+ "quing_6": {
+  "empty_kg": 17600.0,
+  "oil_kg": 304.0,
+  "max_fuel_kg": 7446.0,
+  "takeoff_kg": 29000.0,
+  "payload_kg": 1888.0,
+  "payload_note": "fab250: fab250 236kg + fab250 236kg + fab250 236kg + fab250 236kg + fab250 236kg + fab250 236kg + fab250 236kg + fab250 236kg",
+  "guns_kg": 229.84499999999997,
+  "trees": [
+   "cn"
+  ]
+ },
+ "s_199": {
+  "empty_kg": 2860.0,
+  "oil_kg": 46.0,
+  "max_fuel_kg": 296.0,
+  "takeoff_kg": 3736.0,
+  "payload_kg": 0.0,
+  "payload_note": "default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "sa_342l_china": {
+  "empty_kg": 998.0,
+  "oil_kg": 10.2,
+  "max_fuel_kg": 453.0,
+  "takeoff_kg": 2000.0,
+  "payload_kg": 100.0,
+  "payload_note": "default: hf25 50kg + hf25 50kg",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "sb_2m_100": {
+  "empty_kg": 4351.0,
+  "oil_kg": 120.0,
+  "max_fuel_kg": 1130.0,
+  "takeoff_kg": 6420.0,
+  "payload_kg": 0.0,
+  "payload_note": "6xfab100",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "sb_2m_103c": {
+  "empty_kg": 4902.0,
+  "oil_kg": 120.0,
+  "max_fuel_kg": 1130.0,
+  "takeoff_kg": 7880.0,
+  "payload_kg": 621.0,
+  "payload_note": "default: fab_100_slot2 621kg",
+  "guns_kg": 32.6992,
+  "trees": [
+   "su"
+  ]
+ },
+ "sb_2m_103u_mv3": {
+  "empty_kg": 4902.0,
+  "oil_kg": 120.0,
+  "max_fuel_kg": 1130.0,
+  "takeoff_kg": 7880.0,
+  "payload_kg": 621.0,
+  "payload_note": "sb_2m_103c_default: fab_100_slot2 621kg",
+  "guns_kg": 32.6992,
+  "trees": [
+   "cn",
+   "su"
+  ]
+ },
+ "sb_2m_105": {
+  "empty_kg": 5122.0,
+  "oil_kg": 120.0,
+  "max_fuel_kg": 1130.0,
+  "takeoff_kg": 8100.0,
+  "payload_kg": 828.0,
+  "payload_note": "default: fab_100_slot1 104kg + fab_100_slot2 621kg + fab_100_slot3 104kg",
+  "guns_kg": 32.6992,
+  "trees": [
+   "su"
+  ]
+ },
+ "spitfire_ix": {
+  "empty_kg": 2960.0,
+  "oil_kg": 22.67,
+  "max_fuel_kg": 289.0,
+  "takeoff_kg": 3900.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 58.5368,
+  "trees": [
+   "su"
+  ]
+ },
+ "spitfire_ix_cw": {
+  "empty_kg": 2960.0,
+  "oil_kg": 22.67,
+  "max_fuel_kg": 289.0,
+  "takeoff_kg": 3900.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "spitfire_ix_early": {
+  "empty_kg": 2960.0,
+  "oil_kg": 22.67,
+  "max_fuel_kg": 289.0,
+  "takeoff_kg": 3800.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 44.798,
+  "trees": [
+   "su"
+  ]
+ },
+ "spitfire_ix_lf_c": {
+  "empty_kg": 2960.0,
+  "oil_kg": 22.67,
+  "max_fuel_kg": 289.0,
+  "takeoff_kg": 3900.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "su_15tm": {
+  "empty_kg": 10760.0,
+  "oil_kg": 27.0,
+  "max_fuel_kg": 7570.0,
+  "takeoff_kg": 19600.0,
+  "payload_kg": 60087.0,
+  "payload_note": "default: r60_slot2 44kg + gsh23l_slot3 30000kg + gsh23l_slot4 30000kg + r60_slot5 44kg",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "su_17m2": {
+  "empty_kg": 10945.0,
+  "oil_kg": 15.0,
+  "max_fuel_kg": 6400.0,
+  "takeoff_kg": 19000.0,
+  "payload_kg": 237.6,
+  "payload_note": "default: ptb_left1 59kg + ptb_left 59kg + ptb_right 59kg + ptb_right1 59kg",
+  "guns_kg": 197.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "su_17m4": {
+  "empty_kg": 11140.0,
+  "oil_kg": 15.0,
+  "max_fuel_kg": 6400.0,
+  "takeoff_kg": 19000.0,
+  "payload_kg": 237.6,
+  "payload_note": "default: ptb_left1 59kg + ptb_left 59kg + ptb_right 59kg + ptb_right1 59kg",
+  "guns_kg": 243.55999999999995,
+  "trees": [
+   "su"
+  ]
+ },
+ "su_22m3": {
+  "empty_kg": 10945.0,
+  "oil_kg": 15.0,
+  "max_fuel_kg": 6400.0,
+  "takeoff_kg": 19000.0,
+  "payload_kg": 237.6,
+  "payload_note": "default: ptb_left1 59kg + ptb_left 59kg + ptb_right 59kg + ptb_right1 59kg",
+  "guns_kg": 209.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "su_22m4": {
+  "empty_kg": 11140.0,
+  "oil_kg": 15.0,
+  "max_fuel_kg": 6400.0,
+  "takeoff_kg": 19000.0,
+  "payload_kg": 237.6,
+  "payload_note": "default: ptb_left1 59kg + ptb_left 59kg + ptb_right 59kg + ptb_right1 59kg",
+  "guns_kg": 243.55999999999995,
+  "trees": [
+   "su"
+  ]
+ },
+ "su_22um3k": {
+  "empty_kg": 11500.0,
+  "oil_kg": 15.0,
+  "max_fuel_kg": 6400.0,
+  "takeoff_kg": 19000.0,
+  "payload_kg": 237.6,
+  "payload_note": "default: ptb_left1 59kg + ptb_left 59kg + ptb_right 59kg + ptb_right1 59kg",
+  "guns_kg": 110.02000000000001,
+  "trees": [
+   "su"
+  ]
+ },
+ "su_24m": {
+  "empty_kg": 22100.0,
+  "oil_kg": 15.0,
+  "max_fuel_kg": 16440.0,
+  "takeoff_kg": 39700.0,
+  "payload_kg": 448.0,
+  "payload_note": "default: wing_left_single_r_60 44kg + ptb_left 120kg + ptb_fuse 120kg + ptb_right 120kg + wing_right_single_r_60 44kg",
+  "guns_kg": 448.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "su_25_558arz": {
+  "empty_kg": 10250.0,
+  "oil_kg": 26.0,
+  "max_fuel_kg": 5572.0,
+  "takeoff_kg": 17600.0,
+  "payload_kg": 237.6,
+  "payload_note": "default: ptb_left1 59kg + ptb_left 59kg + ptb_right 59kg + ptb_right1 59kg",
+  "guns_kg": 224.78999999999996,
+  "trees": [
+   "su"
+  ]
+ },
+ "su_25k": {
+  "empty_kg": 10120.0,
+  "oil_kg": 26.0,
+  "max_fuel_kg": 5572.0,
+  "takeoff_kg": 17600.0,
+  "payload_kg": 325.6,
+  "payload_note": "default: r_60m 44kg + ptb_left1 59kg + ptb_left 59kg + ptb_right 59kg + ptb_right1 59kg + r_60m 44kg",
+  "guns_kg": 213.26999999999998,
+  "trees": [
+   "su"
+  ]
+ },
+ "su_30mk2v_venezuela": {
+  "empty_kg": 17520.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 9400.0,
+  "takeoff_kg": 95750.0,
+  "payload_kg": 1470.0,
+  "payload_note": "default: r73_slot1_default 105kg + r73_slot2 105kg + r77_slot3 175kg + r77_slot5 175kg + r77_slot6 175kg + r77_slot7 175kg + r77_slot8 175kg + r77_slot10 175kg + r73_slot11 105kg + r73_slot12_default 105kg",
+  "guns_kg": 206.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "su_30mkk": {
+  "empty_kg": 17520.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 9400.0,
+  "takeoff_kg": 95750.0,
+  "payload_kg": 1470.0,
+  "payload_note": "default: r73_slot1_default 105kg + r73_slot2 105kg + r77_slot3 175kg + r77_slot5 175kg + r77_slot6 175kg + r77_slot7 175kg + r77_slot8 175kg + r77_slot10 175kg + r73_slot11 105kg + r73_slot12_default 105kg",
+  "guns_kg": 206.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "su_30mkm": {
+  "empty_kg": 18450.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 9400.0,
+  "takeoff_kg": 115750.0,
+  "payload_kg": 590.0,
+  "payload_note": "default: r73_slot1_default 105kg + r77_slot2_default 190kg + r77_slot11_default 190kg + r73_slot12_default 105kg",
+  "guns_kg": 208.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "su_30sm2": {
+  "empty_kg": 18800.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 9400.0,
+  "takeoff_kg": 115750.0,
+  "payload_kg": 614.0,
+  "payload_note": "default: r74m2_slot1 117kg + r77_slot4_default 190kg + r77_slot9_default 190kg + r74m2_slot12 117kg",
+  "guns_kg": 208.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "su_34": {
+  "empty_kg": 22300.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 19675.0,
+  "takeoff_kg": 115750.0,
+  "payload_kg": 920.0,
+  "payload_note": "default: r73_default 105kg + ptb_left 120kg + r77_slot5_default 175kg + ptb_fuse 120kg + r77_slot8_default 175kg + ptb_right 120kg + r73_default 105kg",
+  "guns_kg": 220.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "su_35s": {
+  "empty_kg": 17200.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 11500.0,
+  "takeoff_kg": 115750.0,
+  "payload_kg": 614.0,
+  "payload_note": "default: r74m2_slot1 117kg + r77_slot4_default 190kg + r77_slot9_default 190kg + r74m2_slot12 117kg",
+  "guns_kg": 194.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "su_6_single": {
+  "empty_kg": 4467.0,
+  "oil_kg": 56.8,
+  "max_fuel_kg": 563.341,
+  "takeoff_kg": 5731.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 74.1602,
+  "trees": [
+   "su"
+  ]
+ },
+ "su-11": {
+  "empty_kg": 4637.0,
+  "oil_kg": 25.0,
+  "max_fuel_kg": 1846.0,
+  "takeoff_kg": 6600.0,
+  "payload_kg": 0.0,
+  "payload_note": "su_9_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "su-2_m82": {
+  "empty_kg": 3357.0,
+  "oil_kg": 50.0,
+  "max_fuel_kg": 560.0,
+  "takeoff_kg": 5101.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 49.71730000000001,
+  "trees": [
+   "su"
+  ]
+ },
+ "su-2_mv5": {
+  "empty_kg": 3091.0,
+  "oil_kg": 50.0,
+  "max_fuel_kg": 560.0,
+  "takeoff_kg": 4335.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 41.112750000000005,
+  "trees": [
+   "su"
+  ]
+ },
+ "su-2_tss1": {
+  "empty_kg": 2971.0,
+  "oil_kg": 50.0,
+  "max_fuel_kg": 560.0,
+  "takeoff_kg": 4335.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 25.813650000000003,
+  "trees": [
+   "su"
+  ]
+ },
+ "su-6_am42": {
+  "empty_kg": 4535.0,
+  "oil_kg": 56.8,
+  "max_fuel_kg": 563.341,
+  "takeoff_kg": 6200.0,
+  "payload_kg": 68.4,
+  "payload_note": "su_6_am42_default: ns37_left 34kg + ns37_right 34kg",
+  "guns_kg": 22.9136,
+  "trees": [
+   "su"
+  ]
+ },
+ "su-6_am42_23": {
+  "empty_kg": 4535.0,
+  "oil_kg": 56.8,
+  "max_fuel_kg": 563.341,
+  "takeoff_kg": 6200.0,
+  "payload_kg": 0.0,
+  "payload_note": "su_6_am42_default（未识别:ns37_left,ns37_right）",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "su-6_m71": {
+  "empty_kg": 4600.0,
+  "oil_kg": 56.8,
+  "max_fuel_kg": 563.341,
+  "takeoff_kg": 5731.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 92.8336,
+  "trees": [
+   "su"
+  ]
+ },
+ "su-7b": {
+  "empty_kg": 7823.0,
+  "oil_kg": 13.0,
+  "max_fuel_kg": 4100.0,
+  "takeoff_kg": 13043.0,
+  "payload_kg": 118.8,
+  "payload_note": "su_7b_default: ptb_slot2 59kg + ptb_slot3 59kg",
+  "guns_kg": 197.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "su-7bkl": {
+  "empty_kg": 8343.0,
+  "oil_kg": 13.0,
+  "max_fuel_kg": 5818.0,
+  "takeoff_kg": 15010.0,
+  "payload_kg": 237.6,
+  "payload_note": "su_7bkl_default: ptb_slot1 59kg + ptb_slot3 59kg + ptb_slot4 59kg + ptb_slot6 59kg",
+  "guns_kg": 197.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "su-7bmk": {
+  "empty_kg": 8262.0,
+  "oil_kg": 13.0,
+  "max_fuel_kg": 5618.0,
+  "takeoff_kg": 14950.0,
+  "payload_kg": 237.6,
+  "payload_note": "su_7bmk_default: ptb_slot1 59kg + ptb_slot3 59kg + ptb_slot4 59kg + ptb_slot6 59kg",
+  "guns_kg": 197.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "su-8": {
+  "empty_kg": 9310.0,
+  "oil_kg": 180.0,
+  "max_fuel_kg": 2190.0,
+  "takeoff_kg": 12736.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 280.6634,
+  "trees": [
+   "su"
+  ]
+ },
+ "su-9": {
+  "empty_kg": 4060.0,
+  "oil_kg": 25.0,
+  "max_fuel_kg": 1846.0,
+  "takeoff_kg": 6520.0,
+  "payload_kg": 0.0,
+  "payload_note": "su_9_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "super_hind_mk3": {
+  "empty_kg": 7200.0,
+  "oil_kg": 52.2,
+  "max_fuel_kg": 2241.0,
+  "takeoff_kg": 11500.0,
+  "payload_kg": 459.6,
+  "payload_note": "default: zt_35_ingwe_default 60kg + b8m1 100kg + b8m1 100kg + b8m1 100kg + b8m1 100kg",
+  "guns_kg": 631.02,
+  "trees": [
+   "su"
+  ]
+ },
+ "tandem_mai": {
+  "empty_kg": 2537.0,
+  "oil_kg": 53.0,
+  "max_fuel_kg": 292.0,
+  "takeoff_kg": 3200.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "tb_3_m17_32": {
+  "empty_kg": 10967.0,
+  "oil_kg": 340.0,
+  "max_fuel_kg": 5572.0,
+  "takeoff_kg": 19500.0,
+  "payload_kg": 0.0,
+  "payload_note": "default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "tis_ma": {
+  "empty_kg": 6875.0,
+  "oil_kg": 87.0,
+  "max_fuel_kg": 1000.0,
+  "takeoff_kg": 9150.0,
+  "payload_kg": 0.0,
+  "payload_note": "default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "tu_14t": {
+  "empty_kg": 15100.0,
+  "oil_kg": 31.0,
+  "max_fuel_kg": 8445.0,
+  "takeoff_kg": 25140.0,
+  "payload_kg": 0.0,
+  "payload_note": "fab50",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "tu_4": {
+  "empty_kg": 36930.0,
+  "oil_kg": 1152.0,
+  "max_fuel_kg": 14530.0,
+  "takeoff_kg": 63600.0,
+  "payload_kg": 0.0,
+  "payload_note": "tu-4_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "tu-1": {
+  "empty_kg": 9739.0,
+  "oil_kg": 180.0,
+  "max_fuel_kg": 2200.0,
+  "takeoff_kg": 14000.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 186.955,
+  "trees": [
+   "su"
+  ]
+ },
+ "tu-2": {
+  "empty_kg": 7926.0,
+  "oil_kg": 240.0,
+  "max_fuel_kg": 2100.0,
+  "takeoff_kg": 12360.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 63.4875,
+  "trees": [
+   "su"
+  ]
+ },
+ "tu-2_early": {
+  "empty_kg": 7826.0,
+  "oil_kg": 240.0,
+  "max_fuel_kg": 2200.0,
+  "takeoff_kg": 11767.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 64.14,
+  "trees": [
+   "su"
+  ]
+ },
+ "tu-2_postwar": {
+  "empty_kg": 8017.0,
+  "oil_kg": 240.0,
+  "max_fuel_kg": 1960.0,
+  "takeoff_kg": 12720.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 62.61750000000001,
+  "trees": [
+   "cn",
+   "su"
+  ]
+ },
+ "tu-2_postwar_late": {
+  "empty_kg": 8697.0,
+  "oil_kg": 240.0,
+  "max_fuel_kg": 1960.0,
+  "takeoff_kg": 13400.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 75.795,
+  "trees": [
+   "cn",
+   "su"
+  ]
+ },
+ "v_11g": {
+  "empty_kg": 2971.0,
+  "oil_kg": 44.0,
+  "max_fuel_kg": 775.0,
+  "takeoff_kg": 5188.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "v_12d": {
+  "empty_kg": 3779.0,
+  "oil_kg": 44.0,
+  "max_fuel_kg": 775.0,
+  "takeoff_kg": 5830.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "yak_1_pf": {
+  "empty_kg": 2410.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 438.0,
+  "takeoff_kg": 3100.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak_130_early": {
+  "empty_kg": 5550.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 2650.0,
+  "takeoff_kg": 12000.0,
+  "payload_kg": 240.0,
+  "payload_note": "default: ptb_slot3 120kg + ptb_slot4 120kg",
+  "guns_kg": 71.62,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak_141": {
+  "empty_kg": 10800.0,
+  "oil_kg": 40.0,
+  "max_fuel_kg": 4400.0,
+  "takeoff_kg": 19700.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 103.4,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak_3u": {
+  "empty_kg": 2310.0,
+  "oil_kg": 35.0,
+  "max_fuel_kg": 340.0,
+  "takeoff_kg": 3090.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak-1_early": {
+  "empty_kg": 2390.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 438.0,
+  "takeoff_kg": 2951.0,
+  "payload_kg": 0.0,
+  "payload_note": "yak-1b_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak-15": {
+  "empty_kg": 2017.0,
+  "oil_kg": 12.5,
+  "max_fuel_kg": 588.0,
+  "takeoff_kg": 2742.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak-17": {
+  "empty_kg": 2088.0,
+  "oil_kg": 12.5,
+  "max_fuel_kg": 624.0,
+  "takeoff_kg": 2890.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak-1b": {
+  "empty_kg": 2350.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 408.0,
+  "takeoff_kg": 3100.0,
+  "payload_kg": 0.0,
+  "payload_note": "default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak-2_kabb": {
+  "empty_kg": 3924.0,
+  "oil_kg": 78.0,
+  "max_fuel_kg": 600.0,
+  "takeoff_kg": 5130.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak-23": {
+  "empty_kg": 2110.0,
+  "oil_kg": 12.5,
+  "max_fuel_kg": 728.0,
+  "takeoff_kg": 3590.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak-28b": {
+  "empty_kg": 8985.0,
+  "oil_kg": 31.0,
+  "max_fuel_kg": 4115.0,
+  "takeoff_kg": 16500.0,
+  "payload_kg": 0.0,
+  "payload_note": "yak_28b_8x_ofab100_120",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak-3": {
+  "empty_kg": 2263.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 270.0,
+  "takeoff_kg": 2700.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak-3_early": {
+  "empty_kg": 2226.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 270.0,
+  "takeoff_kg": 2700.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak-3_vk107": {
+  "empty_kg": 2390.0,
+  "oil_kg": 72.0,
+  "max_fuel_kg": 360.0,
+  "takeoff_kg": 3090.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak-30d": {
+  "empty_kg": 2600.0,
+  "oil_kg": 10.0,
+  "max_fuel_kg": 700.0,
+  "takeoff_kg": 3870.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak-38": {
+  "empty_kg": 6515.0,
+  "oil_kg": 40.0,
+  "max_fuel_kg": 2750.0,
+  "takeoff_kg": 10300.0,
+  "payload_kg": 60087.0,
+  "payload_note": "yak_38_2x_upk23: gsh23l_default_left 30000kg + r60_2 44kg + r60_2 44kg + gsh23l_default_right 30000kg",
+  "guns_kg": 78.66,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak-38m": {
+  "empty_kg": 7110.0,
+  "oil_kg": 40.0,
+  "max_fuel_kg": 2750.0,
+  "takeoff_kg": 10300.0,
+  "payload_kg": 60087.0,
+  "payload_note": "yak_38_2x_upk23: gsh23l_default_left 30000kg + r60_2 44kg + r60_2 44kg + gsh23l_default_right 30000kg",
+  "guns_kg": 78.66,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak-3p": {
+  "empty_kg": 2263.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 270.0,
+  "takeoff_kg": 2700.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak-3t": {
+  "empty_kg": 2348.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 255.0,
+  "takeoff_kg": 2756.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak-4": {
+  "empty_kg": 5059.0,
+  "oil_kg": 64.0,
+  "max_fuel_kg": 800.0,
+  "takeoff_kg": 6615.0,
+  "payload_kg": 0.0,
+  "payload_note": "fab100",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak-7b": {
+  "empty_kg": 2542.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 320.0,
+  "takeoff_kg": 3010.0,
+  "payload_kg": 0.0,
+  "payload_note": "default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak-9": {
+  "empty_kg": 2350.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 320.0,
+  "takeoff_kg": 3100.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak-9b": {
+  "empty_kg": 2525.0,
+  "oil_kg": 48.0,
+  "max_fuel_kg": 486.0,
+  "takeoff_kg": 3401.0,
+  "payload_kg": 0.0,
+  "payload_note": "yak-1b_default",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak-9k": {
+  "empty_kg": 2550.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 320.0,
+  "takeoff_kg": 3100.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak-9m": {
+  "empty_kg": 2475.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 480.0,
+  "takeoff_kg": 3200.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak-9p": {
+  "empty_kg": 2840.0,
+  "oil_kg": 72.0,
+  "max_fuel_kg": 516.0,
+  "takeoff_kg": 3600.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak-9t": {
+  "empty_kg": 2550.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 320.0,
+  "takeoff_kg": 3025.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak-9u": {
+  "empty_kg": 2637.0,
+  "oil_kg": 72.0,
+  "max_fuel_kg": 380.0,
+  "takeoff_kg": 3204.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
+ },
+ "yak-9ut": {
+  "empty_kg": 2682.0,
+  "oil_kg": 72.0,
+  "max_fuel_kg": 380.0,
+  "takeoff_kg": 3260.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn",
+   "su"
+  ]
+ },
+ "z_10": {
+  "empty_kg": 3590.0,
+  "oil_kg": 50.0,
+  "max_fuel_kg": 1660.0,
+  "takeoff_kg": 7500.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 112.11999999999999,
+  "trees": [
+   "cn"
+  ]
+ },
+ "z_10a": {
+  "empty_kg": 3890.0,
+  "oil_kg": 50.0,
+  "max_fuel_kg": 1660.0,
+  "takeoff_kg": 8500.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 112.11999999999999,
+  "trees": [
+   "cn"
+  ]
+ },
+ "z_10me": {
+  "empty_kg": 3980.0,
+  "oil_kg": 50.0,
+  "max_fuel_kg": 1660.0,
+  "takeoff_kg": 8500.0,
+  "payload_kg": 0.0,
+  "payload_note": "",
+  "guns_kg": 254.8,
+  "trees": [
+   "cn"
+  ]
+ },
+ "z_11wa": {
+  "empty_kg": 1260.0,
+  "oil_kg": 15.0,
+  "max_fuel_kg": 540.0,
+  "takeoff_kg": 2400.0,
+  "payload_kg": 100.0,
+  "payload_note": "default: hf25 50kg + hf25 50kg",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "z_19": {
+  "empty_kg": 2510.0,
+  "oil_kg": 45.0,
+  "max_fuel_kg": 820.0,
+  "takeoff_kg": 4250.0,
+  "payload_kg": 200.0,
+  "payload_note": "default: hf25 50kg + hf25 50kg + hf25 50kg + hf25 50kg",
+  "guns_kg": 4.32,
+  "trees": [
+   "cn"
+  ]
+ },
+ "z_19e": {
+  "empty_kg": 2510.0,
+  "oil_kg": 45.0,
+  "max_fuel_kg": 820.0,
+  "takeoff_kg": 4250.0,
+  "payload_kg": 200.0,
+  "payload_note": "default: hf25 50kg + hf25 50kg + hf25 50kg + hf25 50kg",
+  "guns_kg": 4.32,
+  "trees": [
+   "cn"
+  ]
+ },
+ "z_9w": {
+  "empty_kg": 2140.0,
+  "oil_kg": 45.0,
+  "max_fuel_kg": 820.0,
+  "takeoff_kg": 4250.0,
+  "payload_kg": 100.0,
+  "payload_note": "default: hf25 50kg + hf25 50kg",
+  "guns_kg": 0.0,
+  "trees": [
+   "cn"
+  ]
+ },
+ "z_9wa": {
+  "empty_kg": 2140.0,
+  "oil_kg": 45.0,
+  "max_fuel_kg": 820.0,
+  "takeoff_kg": 4250.0,
+  "payload_kg": 100.0,
+  "payload_note": "default: hf25 50kg + hf25 50kg",
+  "guns_kg": 15.12,
+  "trees": [
+   "cn"
+  ]
+ },
+ "i_180_event03": {
+  "empty_kg": 2113.0,
+  "oil_kg": 30.0,
+  "max_fuel_kg": 280.0,
+  "takeoff_kg": 2750.0,
+  "payload_kg": 0.0,
+  "payload_note": "（同 i_180 系列，活动版共享 FM）",
+  "guns_kg": 0.0,
+  "trees": [
+   "su"
+  ]
  }
 }

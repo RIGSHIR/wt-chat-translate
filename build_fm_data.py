@@ -218,6 +218,8 @@ class FmBuilder:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--planes", nargs="*", default=["su_25tm"])
+    ap.add_argument("--trees", default="",
+                    help="逗号分隔科技树标记，如 su,cn；写入条目的 trees 字段")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--unpack", default=str(DEFAULT_UNPACK))
     ap.add_argument("--game", default=str(DEFAULT_GAME))
@@ -249,9 +251,16 @@ def main() -> int:
         except Exception:                      # noqa: BLE001
             db = {}
     ok = 0
+    trees = [t.strip() for t in args.trees.split(",") if t.strip()]
     for p in planes:
         d = b.build_one(p)
         if d:
+            old = db.get(p) or {}
+            merged_trees = sorted(set(old.get("trees", [])) | set(trees))
+            if merged_trees:
+                d["trees"] = merged_trees
+            elif "trees" in old:
+                d["trees"] = old["trees"]
             db[p] = d
             ok += 1
             print(f"[OK] {p}: 空重 {d['empty_kg']:.0f} + 滑油 {d['oil_kg']:.0f}"
